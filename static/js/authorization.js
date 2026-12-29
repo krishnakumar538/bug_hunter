@@ -1,4 +1,4 @@
-cat > static/js/authorization.js <<'EOF'
+
 (function () {
   "use strict";
   const csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
@@ -29,4 +29,4 @@ cat > static/js/authorization.js <<'EOF'
     } catch (_err) { verdictBox.textContent = "Network error."; verdictBox.classList.remove("is-hidden", "is-success"); verdictBox.classList.add("is-error"); } finally { btn.disabled = false; }
   });
 })();
-EOF
+
