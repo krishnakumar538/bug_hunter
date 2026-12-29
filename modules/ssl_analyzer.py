@@ -1,4 +1,4 @@
-cat > modules/ssl_analyzer.py <<'EOF'
+
 """Passive, IP-pinned SSL/TLS certificate and protocol analyzer (M9)."""
 
 from __future__ import annotations
@@ -140,4 +140,4 @@ def analyze_ssl_tls(ctx: ScanContext, *, tls_inspector: TlsInspectorFn = default
         "done", f"TLS handshake complete: {info.get('protocol') or 'unverified'} via {pinned_ip} ({len(findings)} observation(s)).",
         {"tls_enabled": True, "pinned_ip": pinned_ip, "tls": info, "findings": findings},
     )
-EOF
+
