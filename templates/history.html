@@ -1,47 +1,48 @@
-cat > templates/history.html <<'EOF'
 {% extends "base.html" %}
-{% block title %}Scan History — BugHunter{% endblock %}
-{% block page_title %}Scan History{% endblock %}
+{% block title %}Scan history — BugHunter{% endblock %}
+{% block header_title %}Scan history{% endblock %}
+{% block header_cta %}
+  <a class="btn-primary" href="/scanner">Start bug hunt</a>
+{% endblock %}
 
 {% block content %}
-<section class="glass-card stack">
-  <form method="get" action="{{ url_for('scans.history_page') }}" class="filter-bar">
-    <div class="field">
-      <label for="hist-status">Status</label>
-      <select id="hist-status" name="status">
-        <option value="">All statuses</option>
-        {% for st in ['queued','validating','running','completed','partial','blocked','failed','cancelled'] %}
-          <option value="{{ st }}"{% if status_filter == st %} selected{% endif %}>{{ st }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <button type="submit" class="btn btn-primary">Filter</button>
-  </form>
+<section class="card-surface" aria-labelledby="history-heading">
+  <h2 id="history-heading">Past and active scans ({{ total }})</h2>
 
-  <p class="muted">Total scans: {{ total }}</p>
+  {% if scans %}
   <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>ID</th><th>Target</th><th>Mode</th><th>Status</th><th>Progress</th><th>Created</th><th>Actions</th></tr></thead>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Target</th>
+          <th>Mode</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Started</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
       <tbody>
         {% for s in scans %}
-          <tr>
-            <td>#{{ s.id }}</td>
-            <td class="mono">{{ s.target_url }}</td>
-            <td>{{ s.mode }}</td>
-            <td><span class="badge badge-{{ s.status }}">{{ s.status }}</span></td>
-            <td>{{ s.progress }}%</td>
-            <td>{{ s.created_at }}</td>
-            <td>
-              <a href="{{ url_for('scans.scan_progress_page', scan_id=s.id) }}" class="btn btn-secondary">Progress</a>
-              <a href="{{ url_for('findings.vulnerabilities_page', scan_id=s.id) }}" class="btn btn-secondary">Findings</a>
-            </td>
-          </tr>
-        {% else %}
-          <tr><td colspan="7" class="muted">No scans found.</td></tr>
+        <tr>
+          <td class="mono">#{{ s.id }}</td>
+          <td class="mono truncate-url" title="{{ s.target_url }}">{{ s.target_url }}</td>
+          <td>{{ s.mode }}</td>
+          <td>{{ s.status }}</td>
+          <td class="mono">{{ s.progress }}%</td>
+          <td class="mono text-muted">{{ s.started_at or s.created_at }}</td>
+          <td>
+            <a href="/scans/{{ s.id }}">Progress</a> ·
+            <a href="/vulnerabilities?scan_id={{ s.id }}">Results</a>
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% else %}
+  <p class="text-secondary">No scans yet. Verify a target to start your first bug hunt.</p>
+  {% endif %}
 </section>
 {% endblock %}
-EOF
