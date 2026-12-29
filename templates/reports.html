@@ -1,4 +1,4 @@
-cat > templates/reports.html <<'EOF'
+
 {% extends "base.html" %}
 {% block title %}Reports — BugHunter{% endblock %}
 {% block page_title %}PDF Reports{% endblock %}
@@ -49,4 +49,4 @@ cat > templates/reports.html <<'EOF'
 {% block extra_js %}
   <script src="{{ url_for('static', filename='js/reports.js') }}" defer></script>
 {% endblock %}
-EOF
+
