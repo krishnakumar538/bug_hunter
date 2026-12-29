@@ -1,0 +1,85 @@
+cat > templates/login.html <<'EOF'
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Sign in — BugHunter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="app-body auth-body">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <canvas id="cyber3d-bg" class="bg-canvas" aria-hidden="true"></canvas>
+
+  <main id="main-content" class="auth-wrap">
+    <section class="glass-card auth-card" aria-label="Authentication">
+      <div class="brand auth-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="/" class="brand-name">BugHunter</a>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Account actions">
+        <button type="button" class="auth-tab{% if initial_tab != 'register' %} is-active{% endif %}" data-tab="login" role="tab" aria-selected="{{ 'true' if initial_tab != 'register' else 'false' }}">Log in</button>
+        <button type="button" class="auth-tab{% if initial_tab == 'register' %} is-active{% endif %}" data-tab="register" role="tab" aria-selected="{{ 'true' if initial_tab == 'register' else 'false' }}">Create account</button>
+      </div>
+
+      <div id="auth-alert" class="alert is-hidden" role="alert" aria-live="polite"></div>
+
+      <form id="panel-login" class="stack{% if initial_tab == 'register' %} is-hidden{% endif %}" novalidate>
+        <div class="field">
+          <label for="login-email">Email address</label>
+          <input id="login-email" type="email" autocomplete="email" required placeholder="researcher@example.com">
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="pw-row">
+            <input id="login-password" type="password" autocomplete="current-password" required>
+            <button type="button" class="btn btn-secondary toggle-pw" data-target="login-password">Show</button>
+          </div>
+        </div>
+        <button id="btn-login" type="submit" class="btn btn-primary btn-block">Log in</button>
+      </form>
+
+      <form id="panel-register" class="stack{% if initial_tab != 'register' %} is-hidden{% endif %}" novalidate>
+        <div class="field">
+          <label for="reg-name">Full name</label>
+          <input id="reg-name" type="text" autocomplete="name" required placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="reg-email">Email address</label>
+          <input id="reg-email" type="email" autocomplete="email" required placeholder="researcher@example.com">
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <div class="pw-row">
+            <input id="reg-password" type="password" autocomplete="new-password" required aria-describedby="pw-rules">
+            <button type="button" class="btn btn-secondary toggle-pw" data-target="reg-password">Show</button>
+          </div>
+          <ul id="pw-rules" class="pw-rules">
+            <li data-rule="length">At least 12 characters</li>
+            <li data-rule="upper">One uppercase letter</li>
+            <li data-rule="lower">One lowercase letter</li>
+            <li data-rule="digit">One number</li>
+            <li data-rule="symbol">One special character</li>
+          </ul>
+        </div>
+        <div class="field">
+          <label for="reg-confirm">Confirm password</label>
+          <input id="reg-confirm" type="password" autocomplete="new-password" required>
+        </div>
+        <label class="checkbox-row" for="reg-agree">
+          <input id="reg-agree" type="checkbox" required>
+          <span>I agree to test only explicitly authorized targets and follow program scope rules.</span>
+        </label>
+        <button id="btn-register" type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/vendor/three.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/cyber3d.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+</body>
+</html>
+EOF
