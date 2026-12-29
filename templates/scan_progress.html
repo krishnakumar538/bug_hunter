@@ -1,0 +1,45 @@
+cat > templates/scan_progress.html <<'EOF'
+{% extends "base.html" %}
+{% block title %}Scan #{{ scan.id }} — BugHunter{% endblock %}
+{% block page_title %}Live scan progress{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('findings.vulnerabilities_page', scan_id=scan.id) }}" class="btn btn-secondary">View results</a>
+{% endblock %}
+
+{% block content %}
+<section class="glass-card stack" data-scan-id="{{ scan.id }}">
+  <div class="card-head">
+    <div>
+      <span class="badge badge-{{ scan.mode }}">{{ scan.mode }}</span>
+      <h2 class="mono">{{ scan.target_url }}</h2>
+    </div>
+    <p id="scan-summary" class="muted" aria-live="polite">
+      Status: <strong>{{ scan.status }}</strong> · Progress: <strong>{{ scan.progress }}%</strong> · Findings: <strong>0</strong>
+    </p>
+  </div>
+
+  <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ scan.progress }}" aria-label="Scan progress">
+    <div id="scan-progress-bar" class="progress-fill"></div>
+  </div>
+
+  <div class="hero-actions">
+    <button type="button" id="btn-cancel-scan" class="btn btn-danger">Stop scan</button>
+    <a href="{{ url_for('findings.vulnerabilities_page', scan_id=scan.id) }}" class="btn btn-secondary">View findings</a>
+    <a href="{{ url_for('reports.reports_page') }}" class="btn btn-secondary">Reports</a>
+  </div>
+
+  <div id="scanner-alert" class="alert is-hidden" role="alert" aria-live="polite"></div>
+
+  <section>
+    <h3>Module timeline</h3>
+    <ul id="module-timeline" class="timeline-list">
+      <li class="muted">Queued — waiting for worker to start.</li>
+    </ul>
+  </section>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/scanner.js') }}" defer></script>
+{% endblock %}
+EOF
