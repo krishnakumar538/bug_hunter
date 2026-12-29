@@ -1,4 +1,4 @@
-cat > scanner/task_manager.py <<'EOF'
+
 """SQLite-backed job queue, atomic claiming, cancellation, and recovery."""
 
 from __future__ import annotations
@@ -55,4 +55,3 @@ def recover_stale_jobs(conn: sqlite3.Connection) -> int:
         models.upsert_scan_result(conn, scan_id=sid, module="worker_recovery", status="failed", message="Worker restarted while scan was in progress.")
         models.update_scan_job_status(conn, sid, status="failed", finished_at=now_iso)
     return len(rows)
-EOF
