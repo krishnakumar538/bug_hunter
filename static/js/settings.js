@@ -1,4 +1,4 @@
-cat > static/js/settings.js <<'EOF'
+
 (function () {
   "use strict";
   const csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
@@ -42,4 +42,4 @@ cat > static/js/settings.js <<'EOF'
   if (pwf) pwf.addEventListener("submit", (e) => { e.preventDefault(); patch({ current_password: document.getElementById("pw-current").value, new_password: document.getElementById("pw-new").value, confirm_password: document.getElementById("pw-confirm").value }); });
   loadSettings();
 })();
-EOF
+
