@@ -1,4 +1,4 @@
-cat > scanner/scan_engine.py <<'EOF'
+
 """Staged scan orchestrator enforcing scope, policy rechecks, and honest status."""
 
 from __future__ import annotations
@@ -203,4 +203,4 @@ def execute_scan_job(
         finished_at=models.utc_now_iso(),
     )
     return final_status
-EOF
+
