@@ -1,4 +1,4 @@
-cat > modules/asset_intelligence.py <<'EOF'
+
 """Passive domain, DNS record, and HTTP server intelligence module (M8)."""
 
 from __future__ import annotations
@@ -126,4 +126,4 @@ def analyze_asset_intelligence(ctx: ScanContext, *, dns_query: DnsQueryFn = defa
     if dns_errors:
         dns_note += f", {len(dns_errors)} query error(s)"
     return ModuleOutcome("done", f"{dns_note}; HTTP {server_info['status_code']} via {server_info['pinned_ip']}.", data)
-EOF
+
