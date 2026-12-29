@@ -1,55 +1,81 @@
-
 {% extends "base.html" %}
 {% block title %}{{ program.name }} — BugHunter{% endblock %}
-{% block page_title %}{{ program.name }}{% endblock %}
-{% block topbar_actions %}
-  <a href="{{ url_for('authorization.authorization_page', program_id=program.id) }}" class="btn btn-primary">Verify a target</a>
+{% block header_title %}{{ program.name }}{% endblock %}
+{% block header_cta %}
+  <a class="btn-primary" href="/authorization?program_id={{ program.id }}">Verify a target</a>
 {% endblock %}
 
 {% block content %}
-<section class="glass-card stack">
-  <div class="meta-grid">
-    <div><span class="muted">Platform</span><p>{{ program.platform }}</p></div>
-    <div><span class="muted">Automation</span><p>{{ 'Allowed' if program.automation_allowed else 'Passive only' }}</p></div>
-    <div><span class="muted">Rate limit</span><p>{{ program.rate_limit }} req/s</p></div>
-    <div><span class="muted">Verified at</span><p>{{ program.verified_at or 'Unverified' }}</p></div>
+<div class="detail-grid">
+  <div class="stack-md">
+    <section class="card-surface card-in-scope">
+      <span class="status-badge">
+        {{ program.platform }}{% if program.is_sample %} · Sample data{% endif %}
+      </span>
+      <h2>In scope</h2>
+      <p class="text-secondary">
+        Wildcard rule: <span class="mono">*.example.com matches api.example.com, not example.com.evil.test</span>.
+        Apex domains match only when listed separately.
+      </p>
+      {% if in_scope %}
+      <ul class="simple-list">
+        {% for item in in_scope %}
+        <li>
+          <span class="mono">{{ item.pattern }}</span>
+          <span class="text-muted">({{ item.scope_type }})</span>
+          <button type="button" class="btn-secondary inline-copy-btn copy-domain-btn" data-copy="{{ item.pattern }}">Copy</button>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-secondary">No in-scope entries listed.</p>
+      {% endif %}
+    </section>
+
+    <section class="card-surface card-out-scope">
+      <h2>Out of scope (exclusions always win)</h2>
+      {% if out_of_scope %}
+      <ul class="simple-list">
+        {% for item in out_of_scope %}
+        <li>
+          <span class="mono">{{ item.pattern }}</span>
+          <span class="text-muted">({{ item.scope_type }})</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-secondary">No explicit exclusions listed.</p>
+      {% endif %}
+    </section>
+
+    <section class="card-surface">
+      <h2>Restrictions &amp; policy</h2>
+      <p class="text-secondary">{{ program.restrictions or 'No additional restrictions recorded.' }}</p>
+      <p class="mono text-muted">Policy hash: {{ program.policy_hash or 'Not computed' }}</p>
+      <p>
+        <a href="{{ program.program_url }}" rel="noopener noreferrer" target="_blank">Program page</a>
+        ·
+        <a href="{{ program.policy_url }}" rel="noopener noreferrer" target="_blank">Policy page</a>
+      </p>
+    </section>
   </div>
-  <p><strong>Program URL:</strong> <span class="mono">{{ program.program_url }}</span></p>
-  <p><strong>Policy URL:</strong> <span class="mono">{{ program.policy_url }}</span></p>
-  <p><strong>Policy hash (SHA-256):</strong> <span class="mono">{{ program.policy_hash or 'Missing' }}</span></p>
-  <p><strong>Restrictions:</strong> {{ program.restrictions or 'None recorded.' }}</p>
-  {% if program.is_sample %}
-    <div class="alert">Sample record for local development only — never use against real public targets.</div>
-  {% endif %}
-</section>
 
-<section class="two-col">
-  <article class="glass-card">
-    <h2>In-scope assets ({{ in_scope|length }})</h2>
-    <table class="data-table">
-      <thead><tr><th>Pattern</th><th>Type</th></tr></thead>
-      <tbody>
-        {% for s in in_scope %}
-          <tr><td class="mono">{{ s.pattern }}</td><td>{{ s.scope_type }}</td></tr>
-        {% else %}
-          <tr><td colspan="2" class="muted">No in-scope entries.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </article>
-  <article class="glass-card">
-    <h2>Excluded assets ({{ out_of_scope|length }})</h2>
-    <table class="data-table">
-      <thead><tr><th>Pattern</th><th>Type</th></tr></thead>
-      <tbody>
-        {% for s in out_of_scope %}
-          <tr><td class="mono">{{ s.pattern }}</td><td>{{ s.scope_type }}</td></tr>
-        {% else %}
-          <tr><td colspan="2" class="muted">No exclusions listed.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </article>
-</section>
+  <aside class="card-surface">
+    <h3>Verification summary</h3>
+    <dl class="meta-list">
+      <dt>Automation</dt>
+      <dd>{{ 'Permitted (low rate)' if program.automation_allowed else 'Passive only' }}</dd>
+      <dt>Rate limit</dt>
+      <dd class="mono">{{ program.rate_limit }} req/s</dd>
+      <dt>Last verified</dt>
+      <dd class="mono">{{ program.verified_at or 'Unverified' }}</dd>
+      <dt>Freshness</dt>
+      <dd>{{ 'Stale — recheck before active testing' if program.is_stale else 'Fresh (< 24h)' }}</dd>
+    </dl>
+    <a class="btn-secondary btn-full" href="/programs">Back to programs</a>
+  </aside>
+</div>
 {% endblock %}
-
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/programs.js') }}" defer></script>
+{% endblock %}
