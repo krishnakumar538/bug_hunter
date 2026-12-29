@@ -1,76 +1,80 @@
-cat > templates/dashboard.html <<'EOF'
 {% extends "base.html" %}
-{% block title %}Dashboard — BugHunter{% endblock %}
-{% block page_title %}SOC Dashboard{% endblock %}
-{% block topbar_actions %}
-  <a href="{{ url_for('scans.scanner_page') }}" class="btn btn-primary">Start bug hunt</a>
+{% block title %}Dashboard — BugHunter SOC{% endblock %}
+{% block header_title %}Security Operations Dashboard{% endblock %}
+{% block header_cta %}
+  <a class="btn-primary" href="/scanner">Start bug hunt</a>
 {% endblock %}
 
 {% block content %}
-<div id="active-scan-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+<div id="dashboard-root" class="dash-grid">
+  <section class="metric-grid" aria-label="Real-time security metrics">
+    <article class="metric-card glass-hover">
+      <span class="metric-label">Total scans</span>
+      <strong id="metric-total-scans" class="metric-value">0</strong>
+    </article>
+    <article class="metric-card glass-hover">
+      <span class="metric-label">Completed scans</span>
+      <strong id="metric-completed-scans" class="metric-value">0</strong>
+    </article>
+    <article class="metric-card glass-hover">
+      <span class="metric-label">Vulnerabilities</span>
+      <strong id="metric-total-vulns" class="metric-value">0</strong>
+    </article>
+    <article id="metric-critical-card" class="metric-card glass-hover">
+      <span class="metric-label">Critical</span>
+      <strong id="metric-critical" class="metric-value">0</strong>
+    </article>
+  </section>
 
-<section class="kpi-grid" aria-label="Security metrics">
-  <article class="glass-card kpi-card">
-    <span class="kpi-label">Total scans</span>
-    <strong id="kpi-total-scans" class="kpi-value">0</strong>
-  </article>
-  <article class="glass-card kpi-card">
-    <span class="kpi-label">Completed scans</span>
-    <strong id="kpi-completed-scans" class="kpi-value">0</strong>
-  </article>
-  <article class="glass-card kpi-card">
-    <span class="kpi-label">Vulnerabilities</span>
-    <strong id="kpi-total-vulns" class="kpi-value">0</strong>
-  </article>
-  <article class="glass-card kpi-card">
-    <span class="kpi-label">Critical</span>
-    <strong id="kpi-critical" class="kpi-value sev-critical-text">0</strong>
-  </article>
-</section>
+  <section class="panel-grid">
+    <article class="card-surface glass-hover">
+      <h2>Vulnerability distribution</h2>
+      <div class="chart-wrap">
+        <div id="donut-chart-box" aria-label="Severity doughnut chart"></div>
+        <ul id="severity-bars" class="sev-bar-list" aria-live="polite">
+          <li class="text-secondary">Loading metrics...</li>
+        </ul>
+      </div>
+    </article>
 
-<section class="two-col">
-  <article class="glass-card">
-    <h2>Severity breakdown</h2>
-    <div id="severity-chart" class="chart-box">
-      <p class="muted">Loading severity data...</p>
-    </div>
-  </article>
-  <article class="glass-card">
-    <h2>Findings over time (14 days)</h2>
-    <div id="trend-chart" class="chart-box">
-      <p class="muted">Loading trend data...</p>
-    </div>
-  </article>
-</section>
+    <article class="card-surface glass-hover">
+      <h2>Findings over time (14 days)</h2>
+      <div id="trend-container" aria-live="polite">
+        <p class="text-secondary">Loading trend data...</p>
+      </div>
+    </article>
+  </section>
 
-<section class="two-col">
-  <article class="glass-card">
-    <div class="card-head">
+  <section class="panel-grid-3">
+    <article class="card-surface glass-hover">
+      <h3>Threat Radar</h3>
+      <div class="cyber-stage cyber-stage-sm" data-cyber-scene="radar" aria-label="Animated threat radar"></div>
+    </article>
+    <article class="card-surface glass-hover">
+      <h3>Network Map</h3>
+      <div class="cyber-stage cyber-stage-sm" data-cyber-scene="topology" aria-label="3D network topology"></div>
+    </article>
+    <article class="card-surface glass-hover">
+      <h3>Scanner Infrastructure</h3>
+      <div class="cyber-stage cyber-stage-sm" data-cyber-scene="server" aria-label="3D server rack"></div>
+    </article>
+  </section>
+
+  <section class="panel-grid">
+    <article class="card-surface glass-hover">
       <h2>Recent scans</h2>
-      <a href="{{ url_for('scans.history_page') }}" class="btn btn-secondary">View all</a>
-    </div>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr><th>ID</th><th>Target</th><th>Mode</th><th>Status</th><th>Progress</th></tr>
-        </thead>
-        <tbody id="recent-scans-body">
-          <tr><td colspan="5" class="muted">Loading scans...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </article>
+      <ul id="recent-scans-list" class="simple-list">
+        <li class="text-secondary">Loading scans...</li>
+      </ul>
+    </article>
 
-  <article class="glass-card">
-    <h2>Live activity</h2>
-    <ul id="activity-list" class="activity-list">
-      <li class="muted">Loading activity...</li>
-    </ul>
-  </article>
-</section>
+    <article class="card-surface glass-hover">
+      <h2>Latest activity</h2>
+      <ul id="latest-activity-list" class="simple-list">
+        <li class="text-secondary">Loading activity...</li>
+      </ul>
+    </article>
+  </section>
+</div>
 {% endblock %}
 
-{% block extra_js %}
-  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
-{% endblock %}
-EOF
