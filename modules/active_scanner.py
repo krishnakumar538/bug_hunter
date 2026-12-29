@@ -1,4 +1,4 @@
-cat > modules/active_scanner.py <<'EOF'
+
 """Permitted active checks: ZAP-scoped XSS/SQLi and listed-paths-only exposure (M13)."""
 
 from __future__ import annotations
@@ -102,4 +102,4 @@ def run_path_exposure(ctx: ScanContext, *, listed_paths: tuple[str, ...] = LISTE
         except TargetGuardError as exc:
             checked.append({"path": rel_path, "error": exc.code})
     return ModuleOutcome("done", f"Checked {len(checked)} listed path(s), skipped {len(skipped_excluded)} excluded; {len(findings)} observation(s).", {"checked": checked, "skipped_excluded": skipped_excluded, "findings": findings})
-EOF
+
