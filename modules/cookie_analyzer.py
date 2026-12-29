@@ -1,4 +1,4 @@
-cat > modules/cookie_analyzer.py <<'EOF'
+
 """Passive HTTP Set-Cookie security analyzer (M11)."""
 
 from __future__ import annotations
@@ -90,4 +90,3 @@ def analyze_cookies(ctx: ScanContext) -> ModuleOutcome:
         names.append(parse_set_cookie(hv)["name"])
         findings.extend(_audit_cookie(response.url, hostname, hv))
     return ModuleOutcome("done", f"Inspected {len(raw_cookies)} Set-Cookie header(s); {len(findings)} observation(s).", {"cookies_checked": len(raw_cookies), "cookie_names": [n for n in names if n], "findings": findings})
-EOF
