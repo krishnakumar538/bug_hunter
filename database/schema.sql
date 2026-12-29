@@ -1,4 +1,4 @@
-cat > database/schema.sql <<'EOF'
+
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS users (
@@ -149,4 +149,3 @@ CREATE INDEX IF NOT EXISTS idx_scan_results_scan ON scan_results (scan_id);
 CREATE INDEX IF NOT EXISTS idx_vuln_scan_severity ON vulnerabilities (scan_id, severity);
 CREATE INDEX IF NOT EXISTS idx_reports_scan ON reports (scan_id);
 CREATE INDEX IF NOT EXISTS idx_activity_logs_created ON activity_logs (created_at DESC);
-EOF
