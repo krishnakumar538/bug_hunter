@@ -1,4 +1,4 @@
-cat > templates/scanner.html <<'EOF'
+
 {% extends "base.html" %}
 {% block title %}Scanner — BugHunter{% endblock %}
 {% block page_title %}Start Bug Hunt{% endblock %}
@@ -108,4 +108,4 @@ cat > templates/scanner.html <<'EOF'
 {% block extra_js %}
   <script src="{{ url_for('static', filename='js/scanner.js') }}" defer></script>
 {% endblock %}
-EOF
+
