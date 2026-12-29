@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ code }} — {{ title }} | BugHunter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>                                                                                                                                                                          
+    <main id="main-content" class="container-narrow">                                                                                                                                                                                      
+      <a class="brand-mark auth-brand" href="/">                                                                                                                                                                                           
+        <span class="brand-dot" aria-hidden="true"></span>                                                                                                                                                                                 
+        <span>BugHunter</span>                                                                                                                                                                                                             
+      </a>                                                                                                                                                                                                                                 
+      <section class="card-surface" aria-labelledby="error-heading">                                                                                                                                                                       
+        <p class="error-code">HTTP {{ code }}</p>                                                                                                                                                                                          
+        <h1 id="error-heading">{{ title }}</h1>                                                                                                                                                                                            
+        <p class="text-secondary">{{ message }}</p>                                                                                                                                                                                        
+        <a class="btn-link" href="/">Back to BugHunter</a>                                                                                                                                                                                 
+      </section>
+    </main>
+  </body>
+</html>
