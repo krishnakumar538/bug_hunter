@@ -1,4 +1,4 @@
-cat > reports/report_generator.py <<'EOF'
+
 """ReportLab white-theme PDF assessment report generator with SHA-256 (M16)."""
 
 from __future__ import annotations
@@ -144,4 +144,4 @@ def generate_pdf_report(
 
     SimpleDocTemplate(str(output_path), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm, bottomMargin=18 * mm, title=f"BugHunter Report {assessment_id}", author="BugHunter Platform").build(story)
     return output_path, _compute_sha256(output_path)
-EOF
+
