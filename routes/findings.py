@@ -1,4 +1,4 @@
-cat > routes/findings.py <<'EOF'
+
 """Vulnerability findings HTML pages and ownership-checked REST APIs (M14-M17)."""
 
 from __future__ import annotations
@@ -124,4 +124,3 @@ def api_explain_finding(finding_id: int) -> tuple[Response, int]:
         return _api_error(503, "AI_UNAVAILABLE", str(exc))
     models.log_activity(conn, user_id=current_user.user_id, action="finding.ai_explain", detail=f"finding_id={finding_id}", ip=(request.remote_addr or "").strip())
     return jsonify(result), 200
-EOF
