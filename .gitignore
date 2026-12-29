@@ -1,0 +1,32 @@
+cat > .gitignore <<'EOF'
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+
+# Runtime database, backups & outputs
+instance/
+backups/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+reports_output/
+logs/
+*.log
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+EOF
