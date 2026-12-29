@@ -1,5 +1,4 @@
-mkdir -p static/js
-cat > static/js/programs.js <<'EOF'
+
 (function () {
   "use strict";
 
@@ -320,4 +319,4 @@ cat > static/js/programs.js <<'EOF'
 
   document.addEventListener("DOMContentLoaded", initProgramsPage);
 })();
-EOF
+
