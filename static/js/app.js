@@ -1,4 +1,4 @@
-cat > static/js/app.js <<'EOF'
+
 (function () {
   "use strict";
   const logoutBtn = document.getElementById("btn-logout");
@@ -17,4 +17,4 @@ cat > static/js/app.js <<'EOF'
     }
   });
 })();
-EOF
+
