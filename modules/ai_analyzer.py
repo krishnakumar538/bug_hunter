@@ -1,4 +1,4 @@
-cat > modules/ai_analyzer.py <<'EOF'
+
 """Optional, read-only, redacted AI finding explainer (M17)."""
 
 from __future__ import annotations
@@ -70,4 +70,3 @@ def explain_finding(
     if not content:
         raise AiUnavailableError("AI provider returned an empty explanation.")
     return {"explanation": mask_secrets(content)[:4000], "disclaimer": AI_DISCLAIMER, "can_confirm": False, "fields_sent": sorted(minimal.keys())}
-EOF
