@@ -1,4 +1,4 @@
-cat > scanner/zap_integration.py <<'EOF'
+
 """Authenticated, context-scoped OWASP ZAP REST API client (M13)."""
 
 from __future__ import annotations
@@ -129,4 +129,4 @@ class ZapClient:
                 self._get("/JSON/context/action/removeContext/", {"contextName": context_name})
             except ZapUnavailableError:
                 pass
-EOF
+
