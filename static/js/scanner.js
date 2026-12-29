@@ -1,5 +1,4 @@
-mkdir -p static/js
-cat > static/js/scanner.js <<'EOF'
+
 (function () {
   "use strict";
 
@@ -556,4 +555,4 @@ cat > static/js/scanner.js <<'EOF'
     initProgressPolling();
   });
 })();
-EOF
+
