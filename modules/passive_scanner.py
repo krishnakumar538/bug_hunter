@@ -1,4 +1,4 @@
-cat > modules/passive_scanner.py <<'EOF'
+
 """Passive HTML/header/response analyzers covering 4 timeline checks (M12)."""
 
 from __future__ import annotations
@@ -163,4 +163,4 @@ def analyze_xss_passive(ctx: ScanContext) -> ModuleOutcome:
                     findings.append(_f(response.url, "xss_passive", f"Query parameter '{name}' value reflected in response body", "Low", "Potential indicator", f"Baseline response reflects '{name}'. Verify encoding context manually.", f"Reflected parameter: {name}", "Passive reflection indicator check", "Unencoded reflection may enable XSS.", "Apply context-aware encoding and CSP.", "Low"))
                     break
     return ModuleOutcome("done", f"Passive XSS indicator scan complete ({len(findings)} indicator(s)).", {"findings": findings})
-EOF
+
