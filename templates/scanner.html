@@ -1,0 +1,111 @@
+cat > templates/scanner.html <<'EOF'
+{% extends "base.html" %}
+{% block title %}Scanner — BugHunter{% endblock %}
+{% block page_title %}Start Bug Hunt{% endblock %}
+
+{% block content %}
+<section class="glass-card stack">
+  <div class="mode-switch" role="group" aria-label="Scan mode selection">
+    <button type="button" id="btn-mode-lab" class="btn btn-primary is-active">Own Lab Mode</button>
+    <button type="button" id="btn-mode-public" class="btn btn-secondary">Public Mode</button>
+  </div>
+
+  <!-- Own Lab Mode -->
+  <div id="lab-mode-panel" class="stack">
+    <p class="muted">
+      Environment: <strong>{{ app_env }}</strong>. Scan only verified targets or local test apps you own listed in <code>LAB_TARGETS</code>.
+    </p>
+    {% if lab_targets %}
+      <p class="muted">Configured lab targets: <span class="mono">{{ lab_targets | join(', ') }}</span></p>
+    {% endif %}
+    <form id="lab-scan-form" class="stack">
+      <div class="field">
+        <label for="scan-auth-id">Verified authorization record (optional for passive-only)</label>
+        <select id="scan-auth-id">
+          <option value="">None (passive-only checks if confirmed)</option>
+          {% for a in authorizations %}
+            <option value="{{ a.id }}" data-target="{{ a.target_url }}">#{{ a.id }} — {{ a.target_url }} ({{ a.status }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="scan-target-url">Target Website URL</label>
+        <input id="scan-target-url" type="url" required placeholder="http://127.0.0.1:5003">
+      </div>
+      <label class="checkbox-row" for="confirm-passive-only">
+        <input id="confirm-passive-only" type="checkbox">
+        <span>Run permitted passive-only checks if active authorization is not verified.</span>
+      </label>
+      <button type="submit" id="btn-start-lab-scan" class="btn btn-primary">START BUG HUNT</button>
+    </form>
+  </div>
+
+  <!-- Public Bug Bounty Mode -->
+  <div id="public-mode-panel" class="stack is-hidden">
+    <p class="muted">Verify the exact asset against an official loaded bug bounty program policy before starting.</p>
+    <div class="gate-strip" aria-label="Public Scope Gate">
+      <div class="gate-item" data-pub-cp="url_valid"><strong>URL valid</strong><span>Waiting</span></div>
+      <div class="gate-item" data-pub-cp="policy_retrieved"><strong>Policy retrieved</strong><span>Waiting</span></div>
+      <div class="gate-item" data-pub-cp="in_scope"><strong>In scope</strong><span>Waiting</span></div>
+      <div class="gate-item" data-pub-cp="tests_permitted"><strong>Tests permitted</strong><span>Waiting</span></div>
+    </div>
+
+    <form id="public-verify-form" class="stack">
+      <div class="two-col">
+        <div class="field">
+          <label for="public-target-url">Target Website URL</label>
+          <input id="public-target-url" type="url" required placeholder="https://example.com">
+        </div>
+        <div class="field">
+          <label for="public-platform">Bug Bounty Platform</label>
+          <select id="public-platform" required>
+            {% for p in public_platforms %}
+              <option value="{{ p.key }}">{{ p.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <label class="checkbox-row" for="public-policy-accepted">
+        <input id="public-policy-accepted" type="checkbox">
+        <span>I have read the selected program's official policy and will only run permitted checks.</span>
+      </label>
+      <div class="hero-actions">
+        <button type="submit" id="btn-verify-public" class="btn btn-secondary">Verify URL &amp; Scope</button>
+        <button type="button" id="btn-start-public-scan" class="btn btn-primary" disabled>START BUG HUNT</button>
+      </div>
+    </form>
+
+    <div id="public-verdict-box" class="alert is-hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <div id="scanner-alert" class="alert is-hidden" role="alert" aria-live="polite"></div>
+</section>
+
+<section class="glass-card">
+  <h2>Recent scans</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Target</th><th>Mode</th><th>Status</th><th>Progress</th><th>Open</th></tr></thead>
+      <tbody>
+        {% for s in recent_scans %}
+          <tr>
+            <td>#{{ s.id }}</td>
+            <td class="mono">{{ s.target_url }}</td>
+            <td>{{ s.mode }}</td>
+            <td><span class="badge badge-{{ s.status }}">{{ s.status }}</span></td>
+            <td>{{ s.progress }}%</td>
+            <td><a href="{{ url_for('scans.scan_progress_page', scan_id=s.id) }}" class="btn btn-secondary">View</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="muted">No scans yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/scanner.js') }}" defer></script>
+{% endblock %}
+EOF
