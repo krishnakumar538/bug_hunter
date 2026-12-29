@@ -1,4 +1,4 @@
-cat > static/js/auth.js <<'EOF'
+
 (function () {
   "use strict";
   const csrfMeta = document.querySelector('meta[name="csrf-token"]');
@@ -54,4 +54,4 @@ cat > static/js/auth.js <<'EOF'
   if (loginForm) loginForm.addEventListener("submit", (e) => { e.preventDefault(); submitJson("/api/auth/login", { email: document.getElementById("login-email").value.trim(), password: document.getElementById("login-password").value }, document.getElementById("btn-login")); });
   if (registerForm) registerForm.addEventListener("submit", (e) => { e.preventDefault(); submitJson("/api/auth/register", { name: document.getElementById("reg-name").value.trim(), email: document.getElementById("reg-email").value.trim(), password: document.getElementById("reg-password").value, confirm_password: document.getElementById("reg-confirm").value, authorized_use_accepted: document.getElementById("reg-agree").checked }, document.getElementById("btn-register")); });
 })();
-EOF
+
