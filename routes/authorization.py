@@ -1,4 +1,4 @@
-cat > routes/authorization.py <<'EOF'
+
 """Target authorization page and verification APIs (including Public Mode)."""
 
 from __future__ import annotations
@@ -132,4 +132,4 @@ def api_verify_public_mode() -> tuple[Response, int]:
     out = best_verdict.to_dict()
     out.update({"display_status": display, "platform": platform_meta["label"], "platform_key": platform_key, "authorization_id": auth_id, "program_name": best_program["name"], "policy_url": best_program["policy_url"]})
     return jsonify(out), 200
-EOF
+
