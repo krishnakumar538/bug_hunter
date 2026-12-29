@@ -1,4 +1,4 @@
-cat > static/js/findings.js <<'EOF'
+
 (function () {
   "use strict";
   const csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
@@ -43,4 +43,4 @@ cat > static/js/findings.js <<'EOF'
     });
   }
 })();
-EOF
+
