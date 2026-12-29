@@ -1,4 +1,4 @@
-cat > static/css/landing.css <<'EOF'
+
 :root {
   --bg: #020814;
   --surface: rgba(8, 22, 44, 0.62);
@@ -408,4 +408,3 @@ a {
     scroll-behavior: auto;
   }
 }
-EOF
