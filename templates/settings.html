@@ -1,4 +1,4 @@
-cat > templates/settings.html <<'EOF'
+
 {% extends "base.html" %}
 {% block title %}Settings — BugHunter{% endblock %}
 {% block page_title %}Settings{% endblock %}
@@ -70,4 +70,4 @@ cat > templates/settings.html <<'EOF'
 {% block extra_js %}
   <script src="{{ url_for('static', filename='js/settings.js') }}" defer></script>
 {% endblock %}
-EOF
+
