@@ -1,4 +1,4 @@
-cat > database/models.py <<'EOF'
+
 """Parameterized CRUD functions for all BugHunter SQLite tables."""
 
 from __future__ import annotations
@@ -504,4 +504,4 @@ def list_activity_logs(
         (limit, offset),
     ).fetchall()
     return [dict(r) for r in rows], total
-EOF
+
