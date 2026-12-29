@@ -1,4 +1,4 @@
-cat > modules/discovery.py <<'EOF'
+
 """Authorized bug bounty program discovery adapters and normalization."""
 
 from __future__ import annotations
@@ -192,4 +192,3 @@ def refresh_programs(conn: sqlite3.Connection, config: dict[str, Any], *, includ
         upserted += 1
 
     return {"sources_checked": sources_checked, "programs_upserted": upserted, "sample_data_used": sample_data_used, "errors": errors}
-EOF
