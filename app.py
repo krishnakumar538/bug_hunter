@@ -1,4 +1,3 @@
-
 """BugHunter Flask application factory, extensions, logging, DB, and errors."""
 
 from __future__ import annotations
@@ -19,17 +18,17 @@ from database.db import check_db_health, init_db, init_db_app
 from extensions import csrf, limiter, login_manager
 from routes.auth import auth_bp, register_auth_cli
 from routes.authorization import authorization_bp
-from routes.findings import findings_bp
-from routes.programs import programs_bp
-from routes.reports import reports_bp
-from routes.scans import scans_bp
-from routes.settings import settings_bp
-
-_BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9\-._~+/]+=*", re.IGNORECASE)
-
-_ERROR_MESSAGES: dict[int, tuple[str, str]] = {
-    400: ("Bad request", "The request could not be processed. Check your input and try again."),
-    401: ("Authentication required", "Please log in to continue."),
+from routes.findings import findings_bp                                                                                                                                                                                                    
+from routes.programs import programs_bp                                                                                                                                                                                                    
+from routes.reports import reports_bp                                                                                                                                                                                                      
+from routes.scans import scans_bp                                                                                                                                                                                                          
+from routes.settings import settings_bp                                                                                                                                                                                                    
+                                                                                                                                                                                                                                           
+_BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9\-._~+/]+=*", re.IGNORECASE)                                                                                                                                                                
+                                                                                                                                                                                                                                           
+_ERROR_MESSAGES: dict[int, tuple[str, str]] = {                                                                                                                                                                                            
+    400: ("Bad request", "The request could not be processed. Check your input and try again."),                                                                                                                                           
+    401: ("Authentication required", "Please log in to continue."),                                                                                                                                                                        
     403: ("Access denied", "You do not have permission to view this resource."),
     404: ("Page not found", "The page or resource you requested does not exist."),
     405: ("Method not allowed", "This HTTP method is not supported for this endpoint."),
@@ -171,7 +170,6 @@ def _register_security_headers(app: Flask) -> None:
                 "script-src 'self'; "
                 "img-src 'self' data:; "
                 "font-src 'self'; "
-                "media-src 'self'; "
                 "object-src 'none'; "
                 "base-uri 'self'; "
                 "frame-ancestors 'none'"
@@ -242,4 +240,3 @@ def create_app(
 
 
 app = create_app()
-EOF
