@@ -1,4 +1,4 @@
-cat > modules/security_headers.py <<'EOF'
+
 """Passive HTTP security headers analyzer (M10)."""
 
 from __future__ import annotations
@@ -78,4 +78,4 @@ def analyze_security_headers(ctx: ScanContext) -> ModuleOutcome:
             return ModuleOutcome("failed", f"Could not fetch headers ({exc.code}): {exc.message}", {"findings": []})
     findings = _inspect_headers(response.url, parse_and_validate_url(response.url).scheme, response.headers)
     return ModuleOutcome("done", f"Checked {len(response.headers)} headers; {len(findings)} observation(s).", {"header_count": len(response.headers), "findings": findings})
-EOF
+
