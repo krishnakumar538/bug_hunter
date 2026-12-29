@@ -1,4 +1,4 @@
-cat > routes/auth.py <<'EOF'
+
 """Authentication blueprint, user loader, password policy, and role guards."""
 
 from __future__ import annotations
@@ -189,4 +189,4 @@ def register_auth_cli(app: Flask) -> None:
         finally:
             conn.close()
         click.echo(f"Admin user created (id={user_id}, email={normalized_email}).")
-EOF
+
