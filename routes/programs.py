@@ -1,4 +1,4 @@
-cat > routes/programs.py <<'EOF'
+
 """Program discovery HTML pages, APIs, and admin verified-program import."""
 
 from __future__ import annotations
@@ -158,4 +158,4 @@ def api_admin_add_program() -> tuple[Response, int]:
     data = _serialize_program(models.get_program_by_id(conn, pid))  # type: ignore[arg-type]
     data["in_scope"], data["out_of_scope"] = in_scope, excluded
     return jsonify(data), 201
-EOF
+
