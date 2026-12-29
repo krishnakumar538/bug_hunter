@@ -1,0 +1,52 @@
+cat > templates/reports.html <<'EOF'
+{% extends "base.html" %}
+{% block title %}Reports — BugHunter{% endblock %}
+{% block page_title %}PDF Reports{% endblock %}
+
+{% block content %}
+<section class="glass-card stack">
+  <h2>Generate a new PDF report</h2>
+  <div id="reports-alert" class="alert is-hidden" role="alert" aria-live="polite"></div>
+  <form id="generate-report-form" class="filter-bar">
+    <div class="field">
+      <label for="report-scan-id">Select scan</label>
+      <select id="report-scan-id" required>
+        {% for s in scans %}
+          <option value="{{ s.id }}">#{{ s.id }} — {{ s.target_url }} ({{ s.status }})</option>
+        {% else %}
+          <option value="">No scans available</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" id="btn-generate-report" class="btn btn-primary"{% if not scans %} disabled{% endif %}>Generate PDF</button>
+  </form>
+</section>
+
+<section class="glass-card">
+  <h2>Saved reports ({{ total }})</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Scan</th><th>Target</th><th>SHA-256</th><th>Created</th><th>Download</th></tr></thead>
+      <tbody>
+        {% for r in reports %}
+          <tr>
+            <td>#{{ r.id }}</td>
+            <td>#{{ r.scan_id }}</td>
+            <td class="mono">{{ r.target_url }}</td>
+            <td class="mono">{{ r.sha256[:16] }}...</td>
+            <td>{{ r.created_at }}</td>
+            <td><a href="/api/reports/{{ r.id }}/download" class="btn btn-secondary">Download PDF</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="muted">No reports generated yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/reports.js') }}" defer></script>
+{% endblock %}
+EOF
