@@ -1,113 +1,99 @@
-
 {% extends "base.html" %}
 {% block title %}Programs — BugHunter{% endblock %}
-{% block page_title %}Bug Bounty Programs{% endblock %}
-{% block topbar_actions %}
+{% block header_title %}Programs{% endblock %}
+{% block header_cta %}
   {% if is_admin %}
-    <button type="button" id="btn-refresh-programs" class="btn btn-secondary">Refresh sources</button>
+  <button id="btn-refresh-programs" class="btn-primary" type="button">Refresh sources</button>
   {% endif %}
 {% endblock %}
 
 {% block content %}
-<section class="glass-card">
-  <form id="programs-filter-form" class="filter-bar">
-    <div class="field">
-      <label for="prog-search">Search</label>
-      <input id="prog-search" type="search" placeholder="Program name or URL">
-    </div>
-    <div class="field">
-      <label for="prog-platform">Platform</label>
-      <select id="prog-platform">
-        <option value="">All platforms</option>
-        {% for p in public_platforms %}
-          <option value="{{ p.key }}">{{ p.label }}</option>
-        {% endfor %}
-        <option value="sample">Sample</option>
-      </select>
-    </div>
-    <label class="checkbox-row" for="prog-wildcard">
-      <input id="prog-wildcard" type="checkbox">
-      <span>Wildcard scope only</span>
-    </label>
-    <button type="submit" class="btn btn-primary">Filter</button>
-  </form>
-  <div id="programs-alert" class="alert is-hidden" role="alert" aria-live="polite"></div>
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead>
-        <tr><th>Program</th><th>Platform</th><th>Automation</th><th>Rate Limit</th><th>Scope Entries</th><th>Action</th></tr>
-      </thead>
-      <tbody id="programs-tbody">
-        <tr><td colspan="6" class="muted">Loading programs...</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+<div class="stack-md">
+  <section class="card-surface" aria-labelledby="programs-heading">
+    <h2 id="programs-heading">Bug bounty program discovery</h2>
+    <p class="text-secondary">
+      Public programs from permitted sources. Sample entries are clearly labelled.
+    </p>
 
-{% if is_admin %}
-<section class="glass-card">
-  <h2>Admin: Add Verified Official Program</h2>
-  <p class="muted">Only add programs whose official policy and scope you have personally reviewed.</p>
-  <form id="admin-add-program-form" class="stack">
-    <div class="two-col">
+    <div class="filter-row">
       <div class="field">
-        <label for="ap-name">Program name</label>
-        <input id="ap-name" type="text" required placeholder="Example Official VRP">
+        <label for="program-search">Search programs</label>
+        <input id="program-search" type="text" placeholder="Search by name or URL">
+      </div>
+      <label class="checkbox-field" for="filter-wildcard">
+        <input id="filter-wildcard" type="checkbox">
+        <span>Wildcard scope only</span>
+      </label>
+    </div>
+
+    <div id="programs-alert" class="form-alert is-hidden" role="alert" aria-live="polite"></div>
+
+    <div id="programs-container" aria-live="polite">
+      <p class="text-secondary">Loading programs...</p>
+    </div>
+  </section>
+
+  {% if is_admin %}
+  <section class="card-surface" aria-labelledby="admin-add-program-heading">
+    <h2 id="admin-add-program-heading">Admin: Add verified official program</h2>
+    <p class="text-secondary">
+      Record scopes you personally read from HackerOne, Bugcrowd, Intigriti, or Google Bug Hunters.
+      Automated active scanning stays OFF unless explicitly permitted by the policy.
+    </p>
+
+    <div id="add-program-alert" class="form-alert is-hidden" role="alert" aria-live="polite"></div>
+
+    <form id="add-program-form" class="settings-form" novalidate>
+      <div class="field">
+        <label for="prog-name">Program name</label>
+        <input id="prog-name" type="text" placeholder="e.g. Example Corp VRP" required>
       </div>
       <div class="field">
-        <label for="ap-platform">Platform</label>
-        <select id="ap-platform" required>
+        <label for="prog-platform">Platform</label>
+        <select id="prog-platform" required>
           {% for p in public_platforms %}
-            <option value="{{ p.key }}">{{ p.label }}</option>
+          <option value="{{ p.key }}">{{ p.label }}</option>
           {% endfor %}
         </select>
       </div>
-    </div>
-    <div class="two-col">
       <div class="field">
-        <label for="ap-program-url">Program URL</label>
-        <input id="ap-program-url" type="url" required placeholder="https://hackerone.com/example">
+        <label for="prog-url">Official program URL</label>
+        <input id="prog-url" type="url" class="mono" placeholder="https://bughunters.google.com/" required>
       </div>
       <div class="field">
-        <label for="ap-policy-url">Official policy URL</label>
-        <input id="ap-policy-url" type="url" required placeholder="https://hackerone.com/example/policy_scopes">
+        <label for="prog-policy-url">Official policy URL</label>
+        <input id="prog-policy-url" type="url" class="mono" placeholder="https://bughunters.google.com/" required>
       </div>
-    </div>
-    <div class="two-col">
       <div class="field">
-        <label for="ap-rate-limit">Max rate limit (req/s, 0.1–5.0)</label>
-        <input id="ap-rate-limit" type="number" step="0.1" min="0.1" max="5.0" value="1.0" required>
+        <label for="prog-rate-limit">Max rate limit (req/s, 0.1–5.0)</label>
+        <input id="prog-rate-limit" type="number" min="0.1" max="5.0" step="0.1" value="1.0" required>
       </div>
-      <label class="checkbox-row" for="ap-automation">
-        <input id="ap-automation" type="checkbox">
-        <span>Policy explicitly permits automated scanning</span>
+      <div class="field">
+        <label for="prog-in-scope">In-scope rules (one per line: domain, *.wildcard, or URL)</label>
+        <textarea id="prog-in-scope" class="mono" rows="3" placeholder="*.example.com&#10;example.com" required></textarea>
+      </div>
+      <div class="field">
+        <label for="prog-excluded">Excluded rules (one per line: domain, *.wildcard, or /path/*)</label>
+        <textarea id="prog-excluded" class="mono" rows="3" placeholder="admin.example.com&#10;/logout&#10;/billing/*"></textarea>
+      </div>
+      <div class="field">
+        <label for="prog-restrictions">Restrictions</label>
+        <textarea id="prog-restrictions" rows="2" placeholder="No DoS, no brute force, no destructive payloads."></textarea>
+      </div>
+      <div class="field">
+        <label for="prog-policy-text">Policy summary / excerpt (hashed to detect changes)</label>
+        <textarea id="prog-policy-text" rows="3" placeholder="Paste the relevant official policy rules you verified..." required></textarea>
+      </div>
+      <label class="checkbox-field" for="prog-automation-allowed">
+        <input id="prog-automation-allowed" type="checkbox">
+        <span>Official policy explicitly permits low-rate automated scanning (leave unchecked for Passive Only)</span>
       </label>
-    </div>
-    <div class="field">
-      <label for="ap-restrictions">Restrictions / notes</label>
-      <textarea id="ap-restrictions" rows="2" placeholder="No DoS, no brute force, no third-party SaaS assets."></textarea>
-    </div>
-    <div class="field">
-      <label for="ap-policy-text">Policy summary (hashed with SHA-256)</label>
-      <textarea id="ap-policy-text" rows="3" required placeholder="Paste official policy excerpt (min 10 characters)."></textarea>
-    </div>
-    <div class="two-col">
-      <div class="field">
-        <label for="ap-in-scope">In-scope assets (one per line)</label>
-        <textarea id="ap-in-scope" rows="3" required placeholder="*.example.com"></textarea>
-      </div>
-      <div class="field">
-        <label for="ap-excluded">Excluded assets/paths (one per line)</label>
-        <textarea id="ap-excluded" rows="3" placeholder="/admin"></textarea>
-      </div>
-    </div>
-    <button type="submit" id="btn-admin-add-program" class="btn btn-primary">Save verified program</button>
-  </form>
-</section>
-{% endif %}
+      <button id="btn-add-program" class="btn-primary" type="submit">Save verified program</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
 {% endblock %}
-
-{% block extra_js %}
-  <script src="{{ url_for('static', filename='js/programs.js') }}" defer></script>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/programs.js') }}" defer></script>
 {% endblock %}
-
