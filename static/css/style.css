@@ -1,7 +1,4 @@
-cd ~/BugHunter
-mkdir -p static/css
 
-cat > static/css/style.css <<'EOF'
 :root {
   --bg: #050806;
   --bg-elev: #0b110d;
@@ -842,4 +839,4 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
-EOF
+
