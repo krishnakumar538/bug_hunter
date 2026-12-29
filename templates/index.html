@@ -1,120 +1,251 @@
-cat > templates/index.html <<'EOF'
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BugHunter — Hunt Vulnerabilities. Secure the Future.</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
-</head>
-<body class="landing-body">
-  <a class="skip-link" href="#main-content">Skip to content</a>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BugHunter — Authorized Security Assessment Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+  </head>
+  <body class="video-landing">
+    <div id="landing-bg-canvas" aria-hidden="true"></div>
+    <div class="landing-circuit-overlay" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <!-- Fullscreen intro video splash (plays once per browser tab via intro.js) -->
-  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-modal="true" aria-label="BugHunter intro animation">
-    <video id="intro-video" class="intro-video" autoplay muted playsinline preload="auto">
-      <source src="{{ url_for('static', filename='videos/intro.mp4') }}" type="video/mp4">
-    </video>
-    <div class="intro-controls">
-      <button type="button" id="btn-skip-intro" class="btn-glass">Skip intro</button>
-    </div>
-  </div>
+    <header class="vl-topbar">
+      <div class="vl-topbar-inner">
+        <a class="vl-brand" href="/">
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <path d="M14 2L24 6v7.5C24 19.6 19.6 24.4 14 26 8.4 24.4 4 19.6 4 13.5V6l10-4z" stroke="#00D4FF" stroke-width="2"/>
+            <circle cx="14" cy="13.5" r="3" fill="#00D4FF"/>
+          </svg>
+          <span>BugHunter</span>
+        </a>
+        <nav class="vl-nav" aria-label="Public navigation">
+          <a href="#scope-gate">Scope Gate</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#coverage">Coverage</a>
+          <a href="/login">Log in</a>
+          <a class="vl-btn-primary vl-btn-sm" href="/login?tab=register">Create account</a>
+        </nav>
+      </div>
+    </header>
 
-  <canvas id="landing-canvas" class="landing-canvas" aria-hidden="true"></canvas>
-
-  <header class="landing-nav">
-    <a href="/" class="landing-brand">
-      <span class="brand-orb" aria-hidden="true"></span>
-      <span>BugHunter</span>
-    </a>
-    <nav class="landing-links" aria-label="Landing navigation">
-      <a href="#how-it-works">How it works</a>
-      <a href="#coverage">Coverage</a>
-      <a href="#safety">Safety</a>
-      <button type="button" id="btn-replay-intro" class="btn-link">Replay intro</button>
-      <a href="{{ url_for('auth.login_page') }}" class="btn-glass">Log in</a>
-      <a href="{{ url_for('auth.login_page', tab='register') }}" class="btn-cyan">Create account</a>
-    </nav>
-  </header>
-
-  <main id="main-content" class="landing-main">
-    <section class="hero">
-      <div class="hero-copy glass-panel">
-        <p class="eyebrow">Authorization first · {{ env_name }}</p>
-        <h1 class="hero-title">HUNT VULNERABILITIES.<br>SECURE THE FUTURE.</h1>
-        <p class="hero-subtitle">
-          Discover public bug bounty programs, verify target authorization with the
-          Scope Gate, run permitted passive and active security checks in one click,
-          review redacted evidence, and export SHA-256 verified PDF reports.
-        </p>
-        <div class="hero-actions">
-          <a href="{{ url_for('auth.login_page', tab='register') }}" class="btn-cyan">Start Security Scan</a>
-          <a href="#how-it-works" class="btn-glass">Explore Features</a>
+    <main id="main-content" class="vl-main">
+      <!-- HERO (Matches video 00:00) -->
+      <section class="vl-hero" aria-labelledby="hero-title">
+        <div>
+          <h1 id="hero-title" class="vl-hero-title">Hunt bugs you're allowed to hunt</h1>
+          <p class="vl-hero-sub">
+            Discover public bug bounty programs, verify authorized scope before every request,
+            run permitted security checks, and export evidence-backed PDF reports.
+          </p>
+          <div class="vl-hero-actions">
+            <a class="vl-btn-primary" href="/login?tab=register">Create account</a>
+            <a class="vl-btn-ghost" href="/scanner">Start Security Scan</a>
+          </div>
         </div>
-      </div>
 
-      <aside class="hero-gate glass-panel" aria-label="Sample Scope Gate preview">
-        <p class="sample-label">Sample preview (not live scan data)</p>
-        <h2>Scope Gate</h2>
-        <p class="mono">Target: https://api.example.com</p>
-        <ol class="gate-preview">
-          <li><strong>1. URL valid</strong><span>Normalized &amp; SSRF checked</span></li>
-          <li><strong>2. Policy retrieved</strong><span>SHA-256 hash recorded</span></li>
-          <li><strong>3. In scope</strong><span>Matches *.example.com</span></li>
-          <li><strong>4. Tests permitted</strong><span>Rate limit enforced</span></li>
-        </ol>
-      </aside>
-    </section>
+        <div class="vl-hero-stage-wrap" aria-label="3D Holographic Scope Gate Network">
+          <div id="hero-3d-stage" class="vl-hero-3d" role="img" aria-label="Interactive 3D processor network"></div>
+          <span class="holo-chip hc-1"><span class="holo-chip-dot" aria-hidden="true"></span>URL valid</span>
+          <span class="holo-chip hc-2"><span class="holo-chip-dot" aria-hidden="true"></span>Policy retrieved</span>
+          <span class="holo-chip hc-3"><span class="holo-chip-dot" aria-hidden="true"></span>In scope</span>
+          <span class="holo-chip hc-4"><span class="holo-chip-dot" aria-hidden="true"></span>Tests permitted</span>
+        </div>
+      </section>
 
-    <section id="how-it-works" class="landing-section">
-      <h2>How BugHunter Works</h2>
-      <div class="card-grid">
-        <article class="glass-panel feature-card"><h3>1. Discover</h3><p>Browse verified program scopes, policies, and rate limits across platforms.</p></article>
-        <article class="glass-panel feature-card"><h3>2. Verify</h3><p>Default is deny. Accept policy and prove target scope before active checks.</p></article>
-        <article class="glass-panel feature-card"><h3>3. Assess</h3><p>Background worker runs staged passive and permitted active checks safely.</p></article>
-        <article class="glass-panel feature-card"><h3>4. Report</h3><p>Review redacted evidence-based findings and download a printable PDF report.</p></article>
-      </div>
-    </section>
+      <!-- THE SCOPE GATE (Matches video 00:02–00:04) -->
+      <section id="scope-gate" class="vl-section vl-reveal" aria-labelledby="scope-heading">
+        <div class="scope-console">
+          <div class="scope-console-top">
+            <h2 id="scope-heading">The Scope Gate</h2>
+            <div class="scope-mode-pills" role="group" aria-label="Preview gate mode">
+              <button type="button" class="scope-pill" data-scope-mode="passive">Passive</button>
+              <button type="button" class="scope-pill is-active" data-scope-mode="active">Active</button>
+            </div>
+          </div>
 
-    <section id="coverage" class="landing-section">
-      <h2>11-Module Assessment Coverage</h2>
-      <div class="glass-panel">
-        <ol class="coverage-list">
-          <li>Domain &amp; DNS intelligence (passive)</li>
-          <li>SSL/TLS certificate &amp; protocol analysis (passive)</li>
-          <li>Security headers audit (passive)</li>
-          <li>Cookie security attributes (passive)</li>
-          <li>Information disclosure checks (passive)</li>
-          <li>CSRF protection indicators (passive)</li>
-          <li>Authentication &amp; session review (passive)</li>
-          <li>Passive XSS indicators (passive)</li>
-          <li>Active XSS verification (authorized only)</li>
-          <li>Active SQL injection indicator check (authorized only)</li>
-          <li>Listed path exposure check (authorized only)</li>
-        </ol>
-      </div>
-    </section>
+          <ol class="scope-track">
+            <span id="scope-rail-fill" class="scope-rail-fill" aria-hidden="true"></span>
+            <li class="scope-node is-active">
+              <div class="scope-circle">1</div>
+              <strong>URL valid</strong>
+              <span>Syntax &amp; SSRF check</span>
+            </li>
+            <li class="scope-node is-active">
+              <div class="scope-circle">2</div>
+              <strong>Policy retrieved</strong>
+              <span>Live hash verified</span>
+            </li>
+            <li class="scope-node is-active">
+              <div class="scope-circle">3</div>
+              <strong>In scope</strong>
+              <span>Exclusions override</span>
+            </li>
+            <li id="scope-step-4" class="scope-node is-active">
+              <div class="scope-circle">4</div>
+              <strong>Tests permitted</strong>
+              <span>Default is deny</span>
+            </li>
+          </ol>
 
-    <section id="safety" class="landing-section">
-      <div class="glass-panel safety-panel">
-        <h2>Non-Negotiable Safety Rules</h2>
-        <ul>
-          <li>A URL alone is never authorization — default is deny.</li>
-          <li>Every outbound request and redirect enforces SSRF IP pinning and scope checks.</li>
-          <li>No destructive payloads, password guessing, brute-force discovery, or DoS tests.</li>
-          <li>Automated checks and optional AI never mark a finding Confirmed.</li>
-        </ul>
-      </div>
-    </section>
-  </main>
+          <p id="scope-mode-note" class="scope-note">
+            Active mode: runs ONLY when scope matches, policy is accepted, and automation is explicitly permitted.
+          </p>
+        </div>
+      </section>
 
-  <footer class="landing-footer">
-    <p>BugHunter — Authorized Security Assessment Platform</p>
-  </footer>
+      <!-- HOW IT WORKS (Matches video 00:04) -->
+      <section id="how-it-works" class="vl-section vl-reveal" aria-labelledby="how-heading">
+        <div class="vl-section-head">
+          <h2 id="how-heading">How it works</h2>
+          <p>Four gated steps from target discovery to an evidence-backed assessment report.</p>
+        </div>
 
-  <script src="{{ url_for('static', filename='js/vendor/three.min.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/landing3d.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/intro.js') }}" defer></script>
-</body>
+        <div class="how-grid">
+          <article class="how-card">
+            <div class="how-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="M20 20l-4-4"/>
+              </svg>
+            </div>
+            <h3>Discover program</h3>
+            <p>Browse official API sources or admin-verified bug bounty program scopes.</p>
+          </article>
+
+          <article class="how-card">
+            <div class="how-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 3l8 3v6c0 4.8-3.4 8.3-8 9-4.6-.7-8-4.2-8-9V6l8-3z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <h3>Verify authorization</h3>
+            <p>Validate exact hostnames, wildcards, exclusions, and policy hash acceptance.</p>
+          </article>
+
+          <article class="how-card">
+            <div class="how-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4" width="18" height="14" rx="2"/>
+                <path d="M8 20h8M12 18v2M7 11h10M12 8v6"/>
+              </svg>
+            </div>
+            <h3>Run scoped scan</h3>
+            <p>Execute permitted passive and scoped ZAP checks via the background worker.</p>
+          </article>
+
+          <article class="how-card">
+            <div class="how-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6M8 15h8M8 11h3"/>
+              </svg>
+            </div>
+            <h3>Export PDF report</h3>
+            <p>Download SHA-256 verified reports with masked evidence and remediation steps.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- TEST COVERAGE MATRIX (Matches video 00:06 — real 11 BugHunter modules) -->
+      <section id="coverage" class="vl-section vl-reveal" aria-labelledby="cov-heading">
+        <div class="vl-section-head">
+          <h2 id="cov-heading">Test coverage</h2>
+          <p>11 modular security checks automatically gated by your verified target authorization.</p>
+        </div>
+
+        <div class="coverage-panel">
+          <ul class="coverage-rows">
+            <li class="cov-row is-highlight">
+              <span class="cov-title"><span class="cov-num">01.</span>Domain &amp; DNS intelligence</span>
+              <span class="cov-badges"><span class="cov-pill">Passive</span></span>
+            </li>
+            <li class="cov-row">
+              <span class="cov-title"><span class="cov-num">02.</span>SSL/TLS certificate &amp; protocol analysis</span>
+              <span class="cov-badges"><span class="cov-pill">Passive</span></span>
+            </li>
+            <li class="cov-row">
+              <span class="cov-title"><span class="cov-num">03.</span>HTTP security headers</span>
+              <span class="cov-badges"><span class="cov-pill">Passive</span></span>
+            </li>
+            <li class="cov-row">
+              <span class="cov-title"><span class="cov-num">04.</span>Cookie security &amp; secret masking</span>
+              <span class="cov-badges"><span class="cov-pill">Passive</span></span>
+            </li>
+            <li class="cov-row">
+              <span class="cov-title"><span class="cov-num">05.</span>Information disclosure indicators</span>
+              <span class="cov-badges"><span class="cov-pill">Passive</span></span>
+            </li>
+            <li class="cov-row">
+              <span class="cov-title"><span class="cov-num">06.</span>CSRF form indicators</span>
+              <span class="cov-badges"><span class="cov-pill">Passive</span></span>
+            </li>
+            <li class="cov-row">
+              <span class="cov-title"><span class="cov-num">07.</span>Authentication &amp; session review</span>
+              <span class="cov-badges"><span class="cov-pill">Passive</span></span>
+            </li>
+            <li class="cov-row">
+              <span class="cov-title"><span class="cov-num">08.</span>Passive XSS indicators</span>
+              <span class="cov-badges"><span class="cov-pill">Passive</span></span>
+            </li>
+            <li class="cov-row">
+              <span class="cov-title"><span class="cov-num">09.</span>Permitted XSS check (scoped OWASP ZAP)</span>
+              <span class="cov-badges"><span class="cov-pill is-active-mode">Active</span></span>
+            </li>
+            <li class="cov-row">
+              <span class="cov-title"><span class="cov-num">10.</span>Permitted SQL injection check (scoped OWASP ZAP)</span>
+              <span class="cov-badges"><span class="cov-pill is-active-mode">Active</span></span>
+            </li>
+            <li class="cov-row">
+              <span class="cov-title"><span class="cov-num">11.</span>Listed directory/path exposure (no brute force)</span>
+              <span class="cov-badges"><span class="cov-pill is-active-mode">Active</span></span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- AUDIT COMPLETE REPORT SHOWCASE (Matches video 00:08) -->
+      <section id="report-preview" class="vl-section vl-reveal" aria-labelledby="report-heading">
+        <div class="audit-showcase">
+          <div class="audit-3d-wrap">
+            <div id="audit-3d-stage" class="audit-3d-stage" aria-hidden="true"></div>
+            <div class="audit-overlay">
+              <div class="audit-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                  <path d="M5 13l4 4L19 7"/>
+                </svg>
+              </div>
+              <div class="audit-label">Audit Complete</div>
+              <span class="sample-tag">Sample preview</span>
+            </div>
+          </div>
+
+          <div>
+            <h2 id="report-heading">Sample report structure</h2>
+            <p class="mono" style="display:none;"></p>
+            <ul class="audit-list">
+              <li><strong>Assessment ID &amp; target</strong> with timestamp</li>
+              <li><strong>Authorization evidence</strong> &amp; policy hash</li>
+              <li><strong>Severity breakdown</strong> (Critical → Informational)</li>
+              <li><strong>Honest module status</strong> (done, skipped, failed)</li>
+              <li><strong>Masked evidence</strong> &amp; remediation guidance</li>
+              <li><strong>SHA-256 checksum</strong> for report integrity</li>
+            </ul>
+            <a class="vl-btn-primary" href="/login?tab=register">Get started free</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="vl-footer">
+      BugHunter ({{ env_name }}) — Authorized security assessment only. Never test systems without explicit permission.
+      · <a class="mono" href="/health">/health</a>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/vendor/three.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/landing3d.js') }}" defer></script>
+  </body>
 </html>
-EOF
+
