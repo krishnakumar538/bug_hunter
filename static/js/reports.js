@@ -1,4 +1,4 @@
-cat > static/js/reports.js <<'EOF'
+
 (function () {
   "use strict";
   const csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
@@ -17,4 +17,4 @@ cat > static/js/reports.js <<'EOF'
     } catch (_e) { alertBox.textContent = "Network error."; alertBox.classList.remove("is-hidden", "is-success"); alertBox.classList.add("is-error"); } finally { btn.disabled = false; btn.textContent = "Generate PDF"; }
   });
 })();
-EOF
+
