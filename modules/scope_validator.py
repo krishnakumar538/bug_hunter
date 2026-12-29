@@ -1,4 +1,4 @@
-cat > modules/scope_validator.py <<'EOF'
+
 """Default-deny scope matching, policy verification, and Scope Gate engine."""
 
 from __future__ import annotations
@@ -312,4 +312,3 @@ def make_scope_checker(program: dict[str, Any], scopes: list[dict[str, Any]]) ->
 
 def default_expiry_iso(hours: int = DEFAULT_AUTH_TTL_HOURS) -> str:
     return (datetime.now(timezone.utc) + timedelta(hours=hours)).isoformat()
-EOF
