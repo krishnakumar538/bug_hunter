@@ -1,4 +1,3 @@
-cat > worker.py <<'EOF'
 """Background worker process that executes queued BugHunter scan jobs from SQLite."""
 
 from __future__ import annotations
@@ -85,4 +84,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-EOF
+
