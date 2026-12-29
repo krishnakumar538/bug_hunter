@@ -1,4 +1,4 @@
-cat > database/db.py <<'EOF'
+
 """SQLite connection management, schema initialization, and safe backups."""
 
 from __future__ import annotations
@@ -135,4 +135,4 @@ def _register_cli(app: Flask) -> None:
 def init_db_app(app: Flask) -> None:
     app.teardown_appcontext(close_db)
     _register_cli(app)
-EOF
+
