@@ -1,0 +1,55 @@
+cat > templates/program_details.html <<'EOF'
+{% extends "base.html" %}
+{% block title %}{{ program.name }} — BugHunter{% endblock %}
+{% block page_title %}{{ program.name }}{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('authorization.authorization_page', program_id=program.id) }}" class="btn btn-primary">Verify a target</a>
+{% endblock %}
+
+{% block content %}
+<section class="glass-card stack">
+  <div class="meta-grid">
+    <div><span class="muted">Platform</span><p>{{ program.platform }}</p></div>
+    <div><span class="muted">Automation</span><p>{{ 'Allowed' if program.automation_allowed else 'Passive only' }}</p></div>
+    <div><span class="muted">Rate limit</span><p>{{ program.rate_limit }} req/s</p></div>
+    <div><span class="muted">Verified at</span><p>{{ program.verified_at or 'Unverified' }}</p></div>
+  </div>
+  <p><strong>Program URL:</strong> <span class="mono">{{ program.program_url }}</span></p>
+  <p><strong>Policy URL:</strong> <span class="mono">{{ program.policy_url }}</span></p>
+  <p><strong>Policy hash (SHA-256):</strong> <span class="mono">{{ program.policy_hash or 'Missing' }}</span></p>
+  <p><strong>Restrictions:</strong> {{ program.restrictions or 'None recorded.' }}</p>
+  {% if program.is_sample %}
+    <div class="alert">Sample record for local development only — never use against real public targets.</div>
+  {% endif %}
+</section>
+
+<section class="two-col">
+  <article class="glass-card">
+    <h2>In-scope assets ({{ in_scope|length }})</h2>
+    <table class="data-table">
+      <thead><tr><th>Pattern</th><th>Type</th></tr></thead>
+      <tbody>
+        {% for s in in_scope %}
+          <tr><td class="mono">{{ s.pattern }}</td><td>{{ s.scope_type }}</td></tr>
+        {% else %}
+          <tr><td colspan="2" class="muted">No in-scope entries.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+  <article class="glass-card">
+    <h2>Excluded assets ({{ out_of_scope|length }})</h2>
+    <table class="data-table">
+      <thead><tr><th>Pattern</th><th>Type</th></tr></thead>
+      <tbody>
+        {% for s in out_of_scope %}
+          <tr><td class="mono">{{ s.pattern }}</td><td>{{ s.scope_type }}</td></tr>
+        {% else %}
+          <tr><td colspan="2" class="muted">No exclusions listed.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+</section>
+{% endblock %}
+EOF
