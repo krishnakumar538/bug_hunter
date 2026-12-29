@@ -1,61 +1,59 @@
-cat > templates/base.html <<'EOF'
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{% block title %}BugHunter{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  {% block extra_css %}{% endblock %}
-</head>
-<body class="app-body">
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <canvas id="cyber3d-bg" class="bg-canvas" aria-hidden="true"></canvas>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}BugHunter SOC{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body class="shell-body">
+    <div id="cyber-bg-particles" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <div class="app-shell">
-    <aside class="sidebar" aria-label="Primary navigation">
-      <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <a href="{{ url_for('scans.dashboard_page') }}" class="brand-name">BugHunter</a>
-      </div>
-      <nav class="side-nav">
-        <a href="{{ url_for('scans.dashboard_page') }}" class="nav-link{% if active_nav == 'dashboard' %} is-active{% endif %}">Dashboard</a>
-        <a href="{{ url_for('programs.programs_page') }}" class="nav-link{% if active_nav == 'programs' %} is-active{% endif %}">Programs</a>
-        <a href="{{ url_for('authorization.authorization_page') }}" class="nav-link{% if active_nav == 'authorization' %} is-active{% endif %}">Authorization</a>
-        <a href="{{ url_for('scans.scanner_page') }}" class="nav-link{% if active_nav == 'scanner' %} is-active{% endif %}">Scanner</a>
-        <a href="{{ url_for('findings.vulnerabilities_page') }}" class="nav-link{% if active_nav == 'vulnerabilities' %} is-active{% endif %}">Vulnerabilities</a>
-        <a href="{{ url_for('scans.history_page') }}" class="nav-link{% if active_nav == 'history' %} is-active{% endif %}">History</a>
-        <a href="{{ url_for('reports.reports_page') }}" class="nav-link{% if active_nav == 'reports' %} is-active{% endif %}">Reports</a>
-        <a href="{{ url_for('settings.settings_page') }}" class="nav-link{% if active_nav == 'settings' %} is-active{% endif %}">Settings</a>
-      </nav>
-      <div class="sidebar-footer">
-        {% if current_user.is_authenticated %}
-          <div class="user-chip">
-            <span class="user-name">{{ current_user.name }}</span>
-            <span class="user-role">{{ current_user.role }}</span>
+    <div class="shell-layout">
+      <aside class="shell-sidebar" aria-label="Primary navigation">
+        <a class="brand-mark sidebar-brand" href="/dashboard">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>BugHunter</span>
+        </a>
+        <nav class="sidebar-nav">
+          <a class="nav-item{% if active_nav == 'dashboard' %} is-active{% endif %}" href="/dashboard">Dashboard</a>
+          <a class="nav-item{% if active_nav == 'scanner' %} is-active{% endif %}" href="/scanner">Start Bug Hunt</a>
+          <a class="nav-item{% if active_nav == 'programs' %} is-active{% endif %}" href="/programs">Programs</a>
+          <a class="nav-item{% if active_nav == 'authorization' %} is-active{% endif %}" href="/authorization">Authorization</a>
+          <a class="nav-item{% if active_nav == 'history' %} is-active{% endif %}" href="/history">Scan History</a>
+          <a class="nav-item{% if active_nav == 'vulnerabilities' %} is-active{% endif %}" href="/vulnerabilities">Vulnerabilities</a>
+          <a class="nav-item{% if active_nav == 'reports' %} is-active{% endif %}" href="/reports">Reports</a>
+        </nav>
+        <div class="sidebar-footer">
+          <a class="nav-item{% if active_nav == 'settings' %} is-active{% endif %}" href="/settings">Settings</a>
+          {% if current_user.is_authenticated %}
+          <p class="sidebar-user">{{ current_user.name }} · {{ current_user.role }}</p>
+          <button id="btn-sign-out" class="nav-item nav-button" type="button">Log out</button>
+          {% endif %}
+        </div>
+      </aside>
+
+      <div class="shell-main">
+        <header class="shell-header">
+          <h1 class="header-title">{% block header_title %}BugHunter{% endblock %}</h1>
+          <div class="header-actions">
+            <a id="live-scan-pill" class="scan-pill is-hidden" href="/history">Scan running</a>
+            {% block header_cta %}{% endblock %}
           </div>
-          <button type="button" id="btn-logout" class="btn btn-secondary btn-block">Sign out</button>
-        {% endif %}
+        </header>
+
+        <main id="main-content" class="shell-content">
+          {% block content %}{% endblock %}
+        </main>
       </div>
-    </aside>
-
-    <div class="main-wrap">
-      <header class="topbar">
-        <div class="topbar-title">{% block page_title %}BugHunter Console{% endblock %}</div>
-        <div class="topbar-actions">{% block topbar_actions %}{% endblock %}</div>
-      </header>
-
-      <main id="main-content" class="content" tabindex="-1">
-        {% block content %}{% endblock %}
-      </main>
     </div>
-  </div>
 
-  <script src="{{ url_for('static', filename='js/vendor/three.min.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/cyber3d.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
-  {% block extra_js %}{% endblock %}
-</body>
+    <script src="{{ url_for('static', filename='js/vendor/three.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/cyber3d.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+  </body>
 </html>
-EOF
+
