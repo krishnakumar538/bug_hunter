@@ -1,4 +1,4 @@
-cat > routes/settings.py <<'EOF'
+
 """User settings, password change, integration status, and admin tabs (M15)."""
 
 from __future__ import annotations
@@ -87,4 +87,3 @@ def api_admin_activity_logs() -> tuple[Response, int]:
     page, per_page = max(1, request.args.get("page", default=1, type=int)), int(current_app.config.get("PER_PAGE", 25))
     items, total = models.list_activity_logs(get_db(), page=page, per_page=per_page)
     return jsonify({"items": items, "total": total, "page": page, "per_page": per_page}), 200
-EOF
