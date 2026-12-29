@@ -1,4 +1,4 @@
-cat > templates/programs.html <<'EOF'
+
 {% extends "base.html" %}
 {% block title %}Programs — BugHunter{% endblock %}
 {% block page_title %}Bug Bounty Programs{% endblock %}
@@ -110,4 +110,4 @@ cat > templates/programs.html <<'EOF'
 {% block extra_js %}
   <script src="{{ url_for('static', filename='js/programs.js') }}" defer></script>
 {% endblock %}
-EOF
+
