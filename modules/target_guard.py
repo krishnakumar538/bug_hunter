@@ -1,4 +1,4 @@
-cat > modules/target_guard.py <<'EOF'
+
 """SSRF-hardened, IP-pinned, redirect-revalidating HTTP client for BugHunter."""
 
 from __future__ import annotations
@@ -346,4 +346,4 @@ class TargetGuard:
             finally:
                 conn.close()
         raise BlockedTargetError("TOO_MANY_REDIRECTS", "Exceeded maximum redirect limit.")
-EOF
+
