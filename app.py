@@ -1,3 +1,4 @@
+
 """BugHunter Flask application factory, extensions, logging, DB, and errors."""
 
 from __future__ import annotations
@@ -18,17 +19,17 @@ from database.db import check_db_health, init_db, init_db_app
 from extensions import csrf, limiter, login_manager
 from routes.auth import auth_bp, register_auth_cli
 from routes.authorization import authorization_bp
-from routes.findings import findings_bp                                                                                                                                                                                                    
-from routes.programs import programs_bp                                                                                                                                                                                                    
-from routes.reports import reports_bp                                                                                                                                                                                                      
-from routes.scans import scans_bp                                                                                                                                                                                                          
-from routes.settings import settings_bp                                                                                                                                                                                                    
-                                                                                                                                                                                                                                           
-_BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9\-._~+/]+=*", re.IGNORECASE)                                                                                                                                                                
-                                                                                                                                                                                                                                           
-_ERROR_MESSAGES: dict[int, tuple[str, str]] = {                                                                                                                                                                                            
-    400: ("Bad request", "The request could not be processed. Check your input and try again."),                                                                                                                                           
-    401: ("Authentication required", "Please log in to continue."),                                                                                                                                                                        
+from routes.findings import findings_bp
+from routes.programs import programs_bp
+from routes.reports import reports_bp
+from routes.scans import scans_bp
+from routes.settings import settings_bp
+
+_BEARER_RE = re.compile(r"(Bearer\s+)[A-Za-z0-9\-._~+/]+=*", re.IGNORECASE)
+
+_ERROR_MESSAGES: dict[int, tuple[str, str]] = {
+    400: ("Bad request", "The request could not be processed. Check your input and try again."),
+    401: ("Authentication required", "Please log in to continue."),
     403: ("Access denied", "You do not have permission to view this resource."),
     404: ("Page not found", "The page or resource you requested does not exist."),
     405: ("Method not allowed", "This HTTP method is not supported for this endpoint."),
@@ -64,7 +65,8 @@ class SecretRedactionFilter(logging.Filter):
 def _ensure_runtime_dirs(app: Flask) -> None:
     Path(app.config["DATABASE_PATH"]).parent.mkdir(parents=True, exist_ok=True)
     Path(app.config["REPORTS_DIR"]).mkdir(parents=True, exist_ok=True)
-    Path(app.config["LOG_DIR"]).mkdir(parents=True, exist_ok=True)
+    if not app.config.get("IS_VERCEL"):
+        Path(app.config["LOG_DIR"]).mkdir(parents=True, exist_ok=True)
 
 
 def configure_logging(app: Flask) -> None:
@@ -88,7 +90,11 @@ def configure_logging(app: Flask) -> None:
         console_handler.addFilter(redaction_filter)
         app.logger.addHandler(console_handler)
 
-    if not app.config.get("TESTING") and "bughunter_file" not in existing_names:
+    if (
+        not app.config.get("TESTING")
+        and not app.config.get("IS_VERCEL")
+        and "bughunter_file" not in existing_names
+    ):
         log_file = Path(app.config["LOG_DIR"]) / "bughunter.log"
         file_handler = RotatingFileHandler(
             log_file, maxBytes=5 * 1024 * 1024, backupCount=5, encoding="utf-8"
@@ -170,12 +176,13 @@ def _register_security_headers(app: Flask) -> None:
                 "script-src 'self'; "
                 "img-src 'self' data:; "
                 "font-src 'self'; "
+                "media-src 'self'; "
                 "object-src 'none'; "
                 "base-uri 'self'; "
                 "frame-ancestors 'none'"
             ),
         )
-        if app.config.get("APP_ENV") == "production":
+        if app.config.get("APP_ENV") == "production" or app.config.get("IS_VERCEL"):
             response.headers.setdefault(
                 "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
             )
