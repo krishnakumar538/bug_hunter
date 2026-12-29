@@ -1,4 +1,4 @@
-/* BugHunter M15/M17 — Finding status update, evidence copy, and optional AI explain. */
+/*BugHunter M15/M17 — Finding status update, evidence copy, and optional AI explain. */
 (function () {
   "use strict";
 
