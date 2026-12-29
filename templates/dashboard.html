@@ -1,0 +1,76 @@
+cat > templates/dashboard.html <<'EOF'
+{% extends "base.html" %}
+{% block title %}Dashboard — BugHunter{% endblock %}
+{% block page_title %}SOC Dashboard{% endblock %}
+{% block topbar_actions %}
+  <a href="{{ url_for('scans.scanner_page') }}" class="btn btn-primary">Start bug hunt</a>
+{% endblock %}
+
+{% block content %}
+<div id="active-scan-banner" class="alert is-hidden" role="status" aria-live="polite"></div>
+
+<section class="kpi-grid" aria-label="Security metrics">
+  <article class="glass-card kpi-card">
+    <span class="kpi-label">Total scans</span>
+    <strong id="kpi-total-scans" class="kpi-value">0</strong>
+  </article>
+  <article class="glass-card kpi-card">
+    <span class="kpi-label">Completed scans</span>
+    <strong id="kpi-completed-scans" class="kpi-value">0</strong>
+  </article>
+  <article class="glass-card kpi-card">
+    <span class="kpi-label">Vulnerabilities</span>
+    <strong id="kpi-total-vulns" class="kpi-value">0</strong>
+  </article>
+  <article class="glass-card kpi-card">
+    <span class="kpi-label">Critical</span>
+    <strong id="kpi-critical" class="kpi-value sev-critical-text">0</strong>
+  </article>
+</section>
+
+<section class="two-col">
+  <article class="glass-card">
+    <h2>Severity breakdown</h2>
+    <div id="severity-chart" class="chart-box">
+      <p class="muted">Loading severity data...</p>
+    </div>
+  </article>
+  <article class="glass-card">
+    <h2>Findings over time (14 days)</h2>
+    <div id="trend-chart" class="chart-box">
+      <p class="muted">Loading trend data...</p>
+    </div>
+  </article>
+</section>
+
+<section class="two-col">
+  <article class="glass-card">
+    <div class="card-head">
+      <h2>Recent scans</h2>
+      <a href="{{ url_for('scans.history_page') }}" class="btn btn-secondary">View all</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>ID</th><th>Target</th><th>Mode</th><th>Status</th><th>Progress</th></tr>
+        </thead>
+        <tbody id="recent-scans-body">
+          <tr><td colspan="5" class="muted">Loading scans...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="glass-card">
+    <h2>Live activity</h2>
+    <ul id="activity-list" class="activity-list">
+      <li class="muted">Loading activity...</li>
+    </ul>
+  </article>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}
+EOF
