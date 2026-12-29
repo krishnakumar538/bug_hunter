@@ -1,0 +1,73 @@
+cat > templates/settings.html <<'EOF'
+{% extends "base.html" %}
+{% block title %}Settings — BugHunter{% endblock %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<div id="settings-alert" class="alert is-hidden" role="alert" aria-live="polite"></div>
+
+<section class="two-col">
+  <article class="glass-card stack">
+    <h2>Profile</h2>
+    <form id="profile-form" class="stack">
+      <div class="field">
+        <label for="set-name">Full name</label>
+        <input id="set-name" type="text" required>
+      </div>
+      <div class="field">
+        <label for="set-email">Email (read-only)</label>
+        <input id="set-email" type="email" readonly>
+      </div>
+      <button type="submit" class="btn btn-primary">Save name</button>
+    </form>
+  </article>
+
+  <article class="glass-card stack">
+    <h2>Change password</h2>
+    <form id="password-form" class="stack">
+      <div class="field">
+        <label for="pw-current">Current password</label>
+        <input id="pw-current" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="pw-new">New password</label>
+        <input id="pw-new" type="password" autocomplete="new-password" required>
+      </div>
+      <div class="field">
+        <label for="pw-confirm">Confirm new password</label>
+        <input id="pw-confirm" type="password" autocomplete="new-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Update password</button>
+    </form>
+  </article>
+</section>
+
+<section class="glass-card">
+  <h2>Integrations status (secrets never displayed)</h2>
+  <ul id="integrations-list" class="activity-list">
+    <li class="muted">Loading integration status...</li>
+  </ul>
+</section>
+
+{% if is_admin %}
+<section class="two-col">
+  <article class="glass-card">
+    <h2>Admin: Users</h2>
+    <ul id="admin-users-list" class="activity-list">
+      <li class="muted">Loading users...</li>
+    </ul>
+  </article>
+  <article class="glass-card">
+    <h2>Admin: Activity Logs</h2>
+    <ul id="admin-logs-list" class="activity-list">
+      <li class="muted">Loading logs...</li>
+    </ul>
+  </article>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ url_for('static', filename='js/settings.js') }}" defer></script>
+{% endblock %}
+EOF
