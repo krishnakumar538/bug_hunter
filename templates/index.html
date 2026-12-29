@@ -1,0 +1,120 @@
+cat > templates/index.html <<'EOF'
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BugHunter — Hunt Vulnerabilities. Secure the Future.</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+</head>
+<body class="landing-body">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Fullscreen intro video splash (plays once per browser tab via intro.js) -->
+  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-modal="true" aria-label="BugHunter intro animation">
+    <video id="intro-video" class="intro-video" autoplay muted playsinline preload="auto">
+      <source src="{{ url_for('static', filename='videos/intro.mp4') }}" type="video/mp4">
+    </video>
+    <div class="intro-controls">
+      <button type="button" id="btn-skip-intro" class="btn-glass">Skip intro</button>
+    </div>
+  </div>
+
+  <canvas id="landing-canvas" class="landing-canvas" aria-hidden="true"></canvas>
+
+  <header class="landing-nav">
+    <a href="/" class="landing-brand">
+      <span class="brand-orb" aria-hidden="true"></span>
+      <span>BugHunter</span>
+    </a>
+    <nav class="landing-links" aria-label="Landing navigation">
+      <a href="#how-it-works">How it works</a>
+      <a href="#coverage">Coverage</a>
+      <a href="#safety">Safety</a>
+      <button type="button" id="btn-replay-intro" class="btn-link">Replay intro</button>
+      <a href="{{ url_for('auth.login_page') }}" class="btn-glass">Log in</a>
+      <a href="{{ url_for('auth.login_page', tab='register') }}" class="btn-cyan">Create account</a>
+    </nav>
+  </header>
+
+  <main id="main-content" class="landing-main">
+    <section class="hero">
+      <div class="hero-copy glass-panel">
+        <p class="eyebrow">Authorization first · {{ env_name }}</p>
+        <h1 class="hero-title">HUNT VULNERABILITIES.<br>SECURE THE FUTURE.</h1>
+        <p class="hero-subtitle">
+          Discover public bug bounty programs, verify target authorization with the
+          Scope Gate, run permitted passive and active security checks in one click,
+          review redacted evidence, and export SHA-256 verified PDF reports.
+        </p>
+        <div class="hero-actions">
+          <a href="{{ url_for('auth.login_page', tab='register') }}" class="btn-cyan">Start Security Scan</a>
+          <a href="#how-it-works" class="btn-glass">Explore Features</a>
+        </div>
+      </div>
+
+      <aside class="hero-gate glass-panel" aria-label="Sample Scope Gate preview">
+        <p class="sample-label">Sample preview (not live scan data)</p>
+        <h2>Scope Gate</h2>
+        <p class="mono">Target: https://api.example.com</p>
+        <ol class="gate-preview">
+          <li><strong>1. URL valid</strong><span>Normalized &amp; SSRF checked</span></li>
+          <li><strong>2. Policy retrieved</strong><span>SHA-256 hash recorded</span></li>
+          <li><strong>3. In scope</strong><span>Matches *.example.com</span></li>
+          <li><strong>4. Tests permitted</strong><span>Rate limit enforced</span></li>
+        </ol>
+      </aside>
+    </section>
+
+    <section id="how-it-works" class="landing-section">
+      <h2>How BugHunter Works</h2>
+      <div class="card-grid">
+        <article class="glass-panel feature-card"><h3>1. Discover</h3><p>Browse verified program scopes, policies, and rate limits across platforms.</p></article>
+        <article class="glass-panel feature-card"><h3>2. Verify</h3><p>Default is deny. Accept policy and prove target scope before active checks.</p></article>
+        <article class="glass-panel feature-card"><h3>3. Assess</h3><p>Background worker runs staged passive and permitted active checks safely.</p></article>
+        <article class="glass-panel feature-card"><h3>4. Report</h3><p>Review redacted evidence-based findings and download a printable PDF report.</p></article>
+      </div>
+    </section>
+
+    <section id="coverage" class="landing-section">
+      <h2>11-Module Assessment Coverage</h2>
+      <div class="glass-panel">
+        <ol class="coverage-list">
+          <li>Domain &amp; DNS intelligence (passive)</li>
+          <li>SSL/TLS certificate &amp; protocol analysis (passive)</li>
+          <li>Security headers audit (passive)</li>
+          <li>Cookie security attributes (passive)</li>
+          <li>Information disclosure checks (passive)</li>
+          <li>CSRF protection indicators (passive)</li>
+          <li>Authentication &amp; session review (passive)</li>
+          <li>Passive XSS indicators (passive)</li>
+          <li>Active XSS verification (authorized only)</li>
+          <li>Active SQL injection indicator check (authorized only)</li>
+          <li>Listed path exposure check (authorized only)</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="safety" class="landing-section">
+      <div class="glass-panel safety-panel">
+        <h2>Non-Negotiable Safety Rules</h2>
+        <ul>
+          <li>A URL alone is never authorization — default is deny.</li>
+          <li>Every outbound request and redirect enforces SSRF IP pinning and scope checks.</li>
+          <li>No destructive payloads, password guessing, brute-force discovery, or DoS tests.</li>
+          <li>Automated checks and optional AI never mark a finding Confirmed.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <p>BugHunter — Authorized Security Assessment Platform</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/vendor/three.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/landing3d.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/intro.js') }}" defer></script>
+</body>
+</html>
+EOF
