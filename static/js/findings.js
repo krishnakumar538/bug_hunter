@@ -1,46 +1,103 @@
-
+/* BugHunter M15/M17 — Finding status update, evidence copy, and optional AI explain. */
 (function () {
   "use strict";
-  const csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
+
+  const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+  const csrfToken = csrfMeta ? csrfMeta.getAttribute("content") || "" : "";
   const root = document.querySelector("[data-finding-id]");
   const copyBtn = document.getElementById("btn-copy-evidence");
-  const evEl = document.getElementById("finding-evidence");
-  if (copyBtn && evEl) {
+  const evidenceEl = document.getElementById("finding-evidence");
+  const statusForm = document.getElementById("finding-status-form");
+  const alertBox = document.getElementById("status-alert");
+  const aiBtn = document.getElementById("btn-explain-ai");
+  const aiOutput = document.getElementById("ai-explanation-output");
+
+  if (copyBtn && evidenceEl) {
     copyBtn.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(evEl.textContent || ""); copyBtn.textContent = "Copied"; window.setTimeout(() => { copyBtn.textContent = "Copy evidence"; }, 1200); } catch (_e) { copyBtn.textContent = "Select manually"; }
+      try {
+        await navigator.clipboard.writeText(evidenceEl.textContent || "");
+        copyBtn.textContent = "Copied";
+        window.setTimeout(() => {
+          copyBtn.textContent = "Copy evidence";
+        }, 1200);
+      } catch (_err) {
+        copyBtn.textContent = "Select manually";
+      }
     });
   }
+
   if (!root) return;
-  const fid = root.getAttribute("data-finding-id");
-  const form = document.getElementById("finding-status-form");
-  const alertBox = document.getElementById("status-alert");
-  if (form) {
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault(); const btn = document.getElementById("btn-save-status"); btn.disabled = true; alertBox.classList.add("is-hidden");
+  const findingId = root.getAttribute("data-finding-id");
+
+  if (statusForm) {
+    statusForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const btn = document.getElementById("btn-save-status");
+      btn.disabled = true;
+      alertBox.classList.add("is-hidden");
       try {
-        const resp = await fetch(`/api/findings/${encodeURIComponent(fid)}/status`, {
-          method: "PATCH", headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken }, credentials: "same-origin",
-          body: JSON.stringify({ validation_status: document.getElementById("val-status").value, validation_note: document.getElementById("val-note").value.trim() }),
+        const resp = await fetch(`/api/findings/${encodeURIComponent(findingId)}/status`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrfToken,
+          },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            validation_status: document.getElementById("val-status").value,
+            validation_note: document.getElementById("val-note").value.trim(),
+          }),
         });
         const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) { alertBox.textContent = (data.error && data.error.message) || "Update failed."; alertBox.classList.remove("is-hidden", "is-success"); alertBox.classList.add("is-error"); return; }
+        if (!resp.ok) {
+          alertBox.textContent = (data.error && data.error.message) || "Status update failed.";
+          alertBox.classList.remove("is-hidden", "is-success");
+          alertBox.classList.add("is-error");
+          return;
+        }
         document.getElementById("current-val-status").textContent = data.validation_status;
-        alertBox.textContent = "Status updated."; alertBox.classList.remove("is-hidden", "is-error"); alertBox.classList.add("is-success");
-      } catch (_err) { alertBox.textContent = "Network error."; alertBox.classList.remove("is-hidden", "is-success"); alertBox.classList.add("is-error"); } finally { btn.disabled = false; }
+        alertBox.textContent = "Status updated.";
+        alertBox.classList.remove("is-hidden", "is-error");
+        alertBox.classList.add("is-success");
+      } catch (_err) {
+        alertBox.textContent = "Network error updating status.";
+        alertBox.classList.remove("is-hidden", "is-success");
+        alertBox.classList.add("is-error");
+      } finally {
+        btn.disabled = false;
+      }
     });
   }
-  const aiBtn = document.getElementById("btn-explain-ai");
-  const aiOut = document.getElementById("ai-explanation-output");
-  if (aiBtn && aiOut) {
+
+  if (aiBtn && aiOutput) {
     aiBtn.addEventListener("click", async () => {
-      if (!window.confirm("Send minimal redacted finding data to the configured AI provider? AI output is NOT validation.")) return;
-      aiBtn.disabled = true; aiOut.textContent = "Requesting explanation...";
+      const ok = window.confirm(
+        "Send minimal redacted finding data (title, severity, type, module, description, masked evidence, solution hint) to the configured AI provider? AI output is NOT validation."
+      );
+      if (!ok) return;
+      aiBtn.disabled = true;
+      aiOutput.textContent = "Requesting AI explanation...";
       try {
-        const resp = await fetch(`/api/findings/${encodeURIComponent(fid)}/explain`, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken }, credentials: "same-origin", body: JSON.stringify({ confirm_send: true }) });
+        const resp = await fetch(`/api/findings/${encodeURIComponent(findingId)}/explain`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrfToken,
+          },
+          credentials: "same-origin",
+          body: JSON.stringify({ confirm_send: true }),
+        });
         const data = await resp.json().catch(() => ({}));
-        aiOut.textContent = resp.ok ? `${data.disclaimer}: ${data.explanation}` : ((data.error && data.error.message) || "AI unavailable.");
-      } catch (_e) { aiOut.textContent = "Network error."; } finally { aiBtn.disabled = false; }
+        if (!resp.ok) {
+          aiOutput.textContent = (data.error && data.error.message) || "AI explanation unavailable.";
+          return;
+        }
+        aiOutput.textContent = `${data.disclaimer}: ${data.explanation}`;
+      } catch (_err) {
+        aiOutput.textContent = "Network error contacting AI endpoint.";
+      } finally {
+        aiBtn.disabled = false;
+      }
     });
   }
 })();
-
