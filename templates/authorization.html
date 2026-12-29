@@ -1,66 +1,72 @@
-cat > templates/authorization.html <<'EOF'
 {% extends "base.html" %}
-{% block title %}Authorization — BugHunter{% endblock %}
-{% block page_title %}Target Authorization (Scope Gate){% endblock %}
+{% block title %}Target authorization — BugHunter{% endblock %}
+{% block header_title %}Target authorization{% endblock %}
 
 {% block content %}
-<section class="glass-card stack">
-  <h2>Verify target scope before scanning</h2>
-  <div class="gate-strip" aria-label="Scope Gate checkpoints">
-    <div class="gate-item" data-cp="url_valid"><strong>URL valid</strong><span>Waiting</span></div>
-    <div class="gate-item" data-cp="policy_retrieved"><strong>Policy retrieved</strong><span>Waiting</span></div>
-    <div class="gate-item" data-cp="in_scope"><strong>In scope</strong><span>Waiting</span></div>
-    <div class="gate-item" data-cp="tests_permitted"><strong>Tests permitted</strong><span>Waiting</span></div>
-  </div>
+<section class="card-surface centered-card" aria-labelledby="authz-heading">
+  <h2 id="authz-heading">Verify target scope before scanning</h2>
+  <p class="text-secondary">
+    A URL alone is never authorization. Verify scope, exclusions, and policy acceptance before running checks.
+  </p>
 
-  <form id="verify-form" class="stack">
+  <form id="verify-form" novalidate>
     <div class="field">
       <label for="authz-program">Program</label>
-      <select id="authz-program" required>
+      <select id="authz-program" name="program_id" required>
         <option value="">Select a program</option>
-        {% for p in programs %}
-          <option value="{{ p.id }}"{% if selected_program_id == (p.id|string) %} selected{% endif %}>{{ p.name }} ({{ p.platform }})</option>
+        {% for prog in programs %}
+        <option
+          value="{{ prog.id }}"
+          {% if selected_program_id == (prog.id | string) %}selected{% endif %}
+        >
+          {{ prog.name }} ({{ prog.platform }})
+        </option>
         {% endfor %}
       </select>
     </div>
+
     <div class="field">
-      <label for="authz-url">Target Website URL</label>
-      <input id="authz-url" type="url" required placeholder="https://example.com">
+      <label for="authz-url">Target URL</label>
+      <input id="authz-url" name="target_url" type="text" class="mono" placeholder="https://api.example.com" required>
     </div>
-    <label class="checkbox-row" for="authz-policy-accepted">
-      <input id="authz-policy-accepted" type="checkbox">
-      <span>I have read the official program policy and agree to follow all restrictions and rate limits.</span>
+
+    <label class="checkbox-field" for="authz-policy-accepted">
+      <input id="authz-policy-accepted" name="policy_accepted" type="checkbox">
+      <span>I have read the selected program policy and agree to follow all exclusions and rate limits.</span>
     </label>
-    <button type="submit" id="btn-verify-target" class="btn btn-primary">Verify URL &amp; Scope</button>
+
+    <div class="action-row">
+      <button id="btn-verify-target" class="btn-primary" type="submit">Verify target</button>
+      <a class="btn-secondary" href="/scanner">Continue to bug hunt</a>
+    </div>
   </form>
 
-  <div id="verdict-box" class="alert is-hidden" role="status" aria-live="polite"></div>
-</section>
+  <ol id="gate-strip" class="gate-strip" aria-label="Scope gate checkpoints">
+    <li class="gate-step" data-cp="url_valid"><strong>1. URL valid</strong>Waiting</li>
+    <li class="gate-step" data-cp="policy_retrieved"><strong>2. Policy retrieved</strong>Waiting</li>
+    <li class="gate-step" data-cp="in_scope"><strong>3. In scope</strong>Waiting</li>
+    <li class="gate-step" data-cp="tests_permitted"><strong>4. Tests permitted</strong>Waiting</li>
+  </ol>
 
-<section class="glass-card">
-  <h2>Your authorization history</h2>
-  <div class="table-wrap">
-    <table class="data-table">
-      <thead><tr><th>ID</th><th>Target</th><th>Status</th><th>Accepted</th><th>Expires</th></tr></thead>
-      <tbody>
-        {% for a in history %}
-          <tr>
-            <td>#{{ a.id }}</td>
-            <td class="mono">{{ a.target_url }}</td>
-            <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
-            <td>{{ a.accepted_at }}</td>
-            <td>{{ a.expires_at }}</td>
-          </tr>
-        {% else %}
-          <tr><td colspan="5" class="muted">No authorization records yet.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  <div id="verdict-box" class="form-alert is-hidden" role="status" aria-live="polite"></div>
+
+  <h3>Recent authorization records</h3>
+  {% if history %}
+  <ul class="simple-list">
+    {% for rec in history %}
+    <li>
+      <span class="mono">{{ rec.target_url }}</span> —
+      <strong>{{ rec.status }}</strong>
+      <span class="text-muted">({{ rec.program_name }}, expires {{ rec.expires_at }})</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-secondary">No authorization records yet.</p>
+  {% endif %}
 </section>
 {% endblock %}
-
-{% block extra_js %}
-  <script src="{{ url_for('static', filename='js/authorization.js') }}" defer></script>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/authorization.js') }}" defer></script>
 {% endblock %}
-EOF
+
