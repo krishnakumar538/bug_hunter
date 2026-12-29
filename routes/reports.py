@@ -1,4 +1,4 @@
-cat > routes/reports.py <<'EOF'
+
 """PDF report generation, listing, and ownership-checked download routes (M16)."""
 
 from __future__ import annotations
@@ -77,4 +77,4 @@ def api_download_report(report_id: int) -> Response | tuple[Response, int]:
     response = send_file(resolved, mimetype="application/pdf", as_attachment=True, download_name=f"bughunter_report_{report['scan_id']}.pdf")
     response.headers["X-Report-SHA256"] = str(report["sha256"])
     return response
-EOF
+
