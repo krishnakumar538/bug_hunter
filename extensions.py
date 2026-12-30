@@ -1,6 +1,4 @@
-cd ~/BugHunter
 
-cat > extensions.py <<'EOF'
 """Shared Flask extension instances (bound inside create_app)."""
 
 from __future__ import annotations
@@ -19,7 +17,7 @@ limiter = Limiter(
     key_func=get_remote_address,
     default_limits=[],
 )
-EOF
+
 
 git add extensions.py
 git commit -m "fix: use basic session_protection behind reverse proxies"
