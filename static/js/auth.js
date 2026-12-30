@@ -1,4 +1,4 @@
-cat > static/js/auth.js <<'EOF'
+
 (function () {
   "use strict";
 
@@ -203,4 +203,4 @@ cat > static/js/auth.js <<'EOF'
     });
   }
 })();
-EOF
+
