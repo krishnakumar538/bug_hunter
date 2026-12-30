@@ -1,118 +1,146 @@
+cat > templates/login.html <<'EOF'
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Sign in — BugHunter</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-  </head>
-  <body class="auth-page">
-    <a class="skip-link" href="#main-content">Skip to content</a>
-    <main id="main-content" class="auth-shell">
-      <a class="brand-mark auth-brand" href="/">
-        <span class="brand-dot" aria-hidden="true"></span>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Sign in — BugHunter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <main id="main-content" class="auth-shell">
+    <section class="auth-card" aria-label="Account access">
+      <a href="/" class="auth-brand">
+        <span class="brand-orb" aria-hidden="true"></span>
         <span>BugHunter</span>
       </a>
 
-      <section class="auth-card" aria-label="Authentication">
-        <div class="auth-tabs" role="tablist" aria-label="Account access">
-          <button
-            id="tab-login"
-            class="auth-tab{% if initial_tab != 'register' %} is-active{% endif %}"
-            type="button"
-            role="tab"
-            aria-selected="{{ 'false' if initial_tab == 'register' else 'true' }}"
-            aria-controls="panel-login"
-            data-tab="login"
-          >
-            Log in
-          </button>
-          <button
-            id="tab-register"
-            class="auth-tab{% if initial_tab == 'register' %} is-active{% endif %}"
-            type="button"
-            role="tab"
-            aria-selected="{{ 'true' if initial_tab == 'register' else 'false' }}"
-            aria-controls="panel-register"
-            data-tab="register"
-          >
-            Create account
-          </button>
+      <div id="auth-tabs" class="auth-tabs{% if initial_tab in ['forgot', 'reset'] %} is-hidden{% endif %}" role="tablist" aria-label="Authentication mode">
+        <button type="button" class="auth-tab{% if initial_tab == 'login' %} is-active{% endif %}" data-tab="login" role="tab" aria-selected="{{ 'true' if initial_tab == 'login' else 'false' }}">Log in</button>
+        <button type="button" class="auth-tab{% if initial_tab == 'register' %} is-active{% endif %}" data-tab="register" role="tab" aria-selected="{{ 'true' if initial_tab == 'register' else 'false' }}">Create account</button>
+      </div>
+
+      <div id="auth-alert" class="alert is-hidden" role="alert" aria-live="polite"></div>
+
+      <!-- Log in -->
+      <form id="panel-login" class="auth-form{% if initial_tab != 'login' %} is-hidden{% endif %}" novalidate>
+        <div>
+          <h1 class="auth-heading">Welcome back</h1>
+          <p class="auth-subtext">Sign in to verify scope and run authorized scans.</p>
         </div>
-
-        <div id="auth-alert" class="form-alert is-hidden" role="alert" aria-live="polite"></div>
-
-        <form
-          id="panel-login"
-          class="auth-form{% if initial_tab == 'register' %} is-hidden{% endif %}"
-          role="tabpanel"
-          aria-labelledby="tab-login"
-          novalidate
-        >
-          <h1 class="auth-heading">Log in</h1>
-          <div class="field">
-            <label for="login-email">Email</label>
-            <input id="login-email" name="email" type="email" autocomplete="email" required>
-          </div>
-          <div class="field">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="email" required placeholder="researcher@example.com">
+        </div>
+        <div class="field">
+          <div class="label-row">
             <label for="login-password">Password</label>
-            <div class="password-wrap">
-              <input id="login-password" name="password" type="password" autocomplete="current-password" required>
-              <button type="button" class="toggle-pw" data-target="login-password" aria-label="Show password">Show</button>
-            </div>
+            <button type="button" class="text-link-btn" data-switch-panel="forgot">Forgot password?</button>
           </div>
-          <button id="btn-login" class="btn-primary btn-full" type="submit">Log in</button>
-        </form>
+          <div class="pw-row">
+            <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+            <button type="button" class="toggle-pw" data-target="login-password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <button id="btn-login" type="submit" class="btn-primary">Log in</button>
+      </form>
 
-        <form
-          id="panel-register"
-          class="auth-form{% if initial_tab != 'register' %} is-hidden{% endif %}"
-          role="tabpanel"
-          aria-labelledby="tab-register"
-          novalidate
-        >
+      <!-- Create account -->
+      <form id="panel-register" class="auth-form{% if initial_tab != 'register' %} is-hidden{% endif %}" novalidate>
+        <div>
           <h1 class="auth-heading">Create account</h1>
-          <div class="field">
-            <label for="reg-name">Full name</label>
-            <input id="reg-name" name="name" type="text" autocomplete="name" required>
+          <p class="auth-subtext">Start your authorization-first bug bounty workspace.</p>
+        </div>
+        <div class="field">
+          <label for="reg-name">Full name</label>
+          <input id="reg-name" type="text" autocomplete="name" required placeholder="Your name">
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" autocomplete="email" required placeholder="researcher@example.com">
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <div class="pw-row">
+            <input id="reg-password" type="password" autocomplete="new-password" required placeholder="Create a strong password" aria-describedby="reg-pw-rules">
+            <button type="button" class="toggle-pw" data-target="reg-password" aria-label="Show password">Show</button>
           </div>
-          <div class="field">
-            <label for="reg-email">Email</label>
-            <input id="reg-email" name="email" type="email" autocomplete="email" required>
-          </div>
-          <div class="field">
-            <label for="reg-password">Password</label>
-            <div class="password-wrap">
-              <input id="reg-password" name="password" type="password" autocomplete="new-password" aria-describedby="pw-rules" required>
-              <button type="button" class="toggle-pw" data-target="reg-password" aria-label="Show password">Show</button>
-            </div>
-            <ul id="pw-rules" class="pw-rules" aria-live="polite">
-              <li data-rule="length">12+ characters</li>
-              <li data-rule="upper">One uppercase letter</li>
-              <li data-rule="lower">One lowercase letter</li>
-              <li data-rule="digit">One number</li>
-              <li data-rule="symbol">One special character</li>
-            </ul>
-          </div>
-          <div class="field">
-            <label for="reg-confirm">Confirm password</label>
-            <input id="reg-confirm" name="confirm_password" type="password" autocomplete="new-password" required>
-          </div>
-          <label class="checkbox-field" for="reg-agree">
-            <input id="reg-agree" name="authorized_use_accepted" type="checkbox" required>
-            <span>I will only test targets with explicit authorization and respect program scope.</span>
-          </label>
-          <button id="btn-register" class="btn-primary btn-full" type="submit">Create account</button>
-        </form>
+          <ul id="reg-pw-rules" class="pw-rules" data-rules-for="reg">
+            <li data-rule="length">12+ characters</li>
+            <li data-rule="upper">Uppercase letter</li>
+            <li data-rule="lower">Lowercase letter</li>
+            <li data-rule="digit">One number</li>
+            <li data-rule="symbol">Special character</li>
+          </ul>
+        </div>
+        <div class="field">
+          <label for="reg-confirm">Confirm password</label>
+          <input id="reg-confirm" type="password" autocomplete="new-password" required placeholder="Repeat your password">
+        </div>
+        <label class="checkbox-row" for="reg-agree">
+          <input id="reg-agree" type="checkbox" required>
+          <span>I will only test targets with explicit authorization and respect program scope.</span>
+        </label>
+        <button id="btn-register" type="submit" class="btn-primary">Create account</button>
+      </form>
 
-        <p class="auth-footer">
-          <a href="/">Back to home</a>
-        </p>
-      </section>
-    </main>
+      <!-- Forgot password -->
+      <form id="panel-forgot" class="auth-form{% if initial_tab != 'forgot' %} is-hidden{% endif %}" novalidate>
+        <div>
+          <h1 class="auth-heading">Reset your password</h1>
+          <p class="auth-subtext">Enter your account email to request a 30-minute reset link.</p>
+        </div>
+        <div class="field">
+          <label for="forgot-email">Email</label>
+          <input id="forgot-email" type="email" autocomplete="email" required placeholder="researcher@example.com">
+        </div>
+        <button id="btn-forgot" type="submit" class="btn-primary">Send reset link</button>
+        <div class="auth-footer">
+          <button type="button" class="text-link-btn" data-switch-panel="login">Back to log in</button>
+        </div>
+      </form>
 
-    <script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
-  </body>
+      <!-- Set new password (opened via /login?token=...) -->
+      <form id="panel-reset" class="auth-form{% if initial_tab != 'reset' %} is-hidden{% endif %}" novalidate>
+        <div>
+          <h1 class="auth-heading">Choose a new password</h1>
+          <p class="auth-subtext">Your reset link is single-use and expires after 30 minutes.</p>
+        </div>
+        <input id="reset-token" type="hidden" value="{{ reset_token or '' }}">
+        <div class="field">
+          <label for="reset-password">New password</label>
+          <div class="pw-row">
+            <input id="reset-password" type="password" autocomplete="new-password" required placeholder="Enter a new strong password" aria-describedby="reset-pw-rules">
+            <button type="button" class="toggle-pw" data-target="reset-password" aria-label="Show password">Show</button>
+          </div>
+          <ul id="reset-pw-rules" class="pw-rules" data-rules-for="reset">
+            <li data-rule="length">12+ characters</li>
+            <li data-rule="upper">Uppercase letter</li>
+            <li data-rule="lower">Lowercase letter</li>
+            <li data-rule="digit">One number</li>
+            <li data-rule="symbol">Special character</li>
+          </ul>
+        </div>
+        <div class="field">
+          <label for="reset-confirm">Confirm new password</label>
+          <input id="reset-confirm" type="password" autocomplete="new-password" required placeholder="Repeat your new password">
+        </div>
+        <button id="btn-reset" type="submit" class="btn-primary">Update password</button>
+        <div class="auth-footer">
+          <button type="button" class="text-link-btn" data-switch-panel="login">Back to log in</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="auth-footer">
+      <a href="/">Back to home</a>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+</body>
 </html>
-
+EOF
