@@ -1,14 +1,19 @@
-/* BugHunter M3/M15 — Authentication page interactions (strict CSP). */
+cat > static/js/auth.js <<'EOF'
 (function () {
   "use strict";
 
   const csrfMeta = document.querySelector('meta[name="csrf-token"]');
   const csrfToken = csrfMeta ? csrfMeta.getAttribute("content") || "" : "";
   const alertBox = document.getElementById("auth-alert");
+  const tabsWrap = document.getElementById("auth-tabs");
   const tabButtons = document.querySelectorAll(".auth-tab");
-  const loginForm = document.getElementById("panel-login");
-  const registerForm = document.getElementById("panel-register");
-  const regPassword = document.getElementById("reg-password");
+
+  const panels = {
+    login: document.getElementById("panel-login"),
+    register: document.getElementById("panel-register"),
+    forgot: document.getElementById("panel-forgot"),
+    reset: document.getElementById("panel-reset"),
+  };
 
   function showAlert(message, isError) {
     if (!alertBox) return;
@@ -24,62 +29,72 @@
     alertBox.classList.remove("is-error", "is-success");
   }
 
-  function switchTab(target) {
+  function switchPanel(name) {
     clearAlert();
+    Object.entries(panels).forEach(([key, el]) => {
+      if (el) el.classList.toggle("is-hidden", key !== name);
+    });
+    if (tabsWrap) {
+      tabsWrap.classList.toggle("is-hidden", name === "forgot" || name === "reset");
+    }
     tabButtons.forEach((btn) => {
-      const active = btn.getAttribute("data-tab") === target;
+      const active = btn.getAttribute("data-tab") === name;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
     });
-    if (loginForm && registerForm) {
-      loginForm.classList.toggle("is-hidden", target !== "login");
-      registerForm.classList.toggle("is-hidden", target !== "register");
-    }
   }
 
   tabButtons.forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    btn.addEventListener("click", () => switchPanel(btn.getAttribute("data-tab")));
+  });
+
+  document.querySelectorAll("[data-switch-panel]").forEach((btn) => {
+    btn.addEventListener("click", () => switchPanel(btn.getAttribute("data-switch-panel")));
   });
 
   document.querySelectorAll(".toggle-pw").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const inputId = btn.getAttribute("data-target");
-      const input = inputId ? document.getElementById(inputId) : null;
-      if (!input) return;
-      const revealing = input.type === "password";
-      input.type = revealing ? "text" : "password";
-      btn.textContent = revealing ? "Hide" : "Show";
-      btn.setAttribute("aria-label", revealing ? "Hide password" : "Show password");
+      const target = document.getElementById(btn.getAttribute("data-target"));
+      if (!target) return;
+      const reveal = target.type === "password";
+      target.type = reveal ? "text" : "password";
+      btn.textContent = reveal ? "Hide" : "Show";
+      btn.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
     });
   });
 
-  function updatePasswordRules() {
-    if (!regPassword) return;
-    const value = regPassword.value || "";
-    const checks = {
-      length: value.length >= 12,
-      upper: /[A-Z]/.test(value),
-      lower: /[a-z]/.test(value),
-      digit: /\d/.test(value),
-      symbol: /[^A-Za-z0-9]/.test(value),
-    };
-    Object.keys(checks).forEach((key) => {
-      const item = document.querySelector(`[data-rule="${key}"]`);
-      if (item) item.classList.toggle("is-met", checks[key]);
+  function bindPasswordRules(inputId, rulesGroup) {
+    const input = document.getElementById(inputId);
+    const list = document.querySelector(`[data-rules-for="${rulesGroup}"]`);
+    if (!input || !list) return;
+    input.addEventListener("input", () => {
+      const v = input.value || "";
+      const checks = {
+        length: v.length >= 12,
+        upper: /[A-Z]/.test(v),
+        lower: /[a-z]/.test(v),
+        digit: /\d/.test(v),
+        symbol: /[^A-Za-z0-9]/.test(v),
+      };
+      Object.entries(checks).forEach(([rule, ok]) => {
+        const item = list.querySelector(`[data-rule="${rule}"]`);
+        if (item) item.classList.toggle("is-met", ok);
+      });
     });
   }
 
-  if (regPassword) {
-    regPassword.addEventListener("input", updatePasswordRules);
-  }
+  bindPasswordRules("reg-password", "reg");
+  bindPasswordRules("reset-password", "reset");
 
-  async function submitJson(url, payload, button) {
+  async function postJson(url, payload, button, workingLabel) {
     clearAlert();
-    const originalText = button.textContent;
-    button.disabled = true;
-    button.textContent = "Working...";
+    const originalLabel = button ? button.textContent : "";
+    if (button) {
+      button.disabled = true;
+      button.textContent = workingLabel || "Working...";
+    }
     try {
-      const response = await fetch(url, {
+      const resp = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -88,44 +103,54 @@
         credentials: "same-origin",
         body: JSON.stringify(payload),
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
+      const text = await resp.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch (_parseErr) {
+        data = {};
+      }
+      if (!resp.ok) {
         const msg =
           (data.error && data.error.message) ||
-          "Request failed. Please check your details and try again.";
+          `Request failed (HTTP ${resp.status}). Please refresh and try again.`;
         showAlert(msg, true);
-        return;
+        return null;
       }
-      showAlert("Success. Redirecting...", false);
-      window.location.assign("/dashboard");
+      return data;
     } catch (_err) {
-      showAlert("Network error. Please try again.", true);
+      showAlert("Network error. Check your connection and try again.", true);
+      return null;
     } finally {
-      button.disabled = false;
-      button.textContent = originalText;
+      if (button) {
+        button.disabled = false;
+        button.textContent = originalLabel;
+      }
     }
   }
 
-  if (loginForm) {
-    loginForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const btn = document.getElementById("btn-login");
-      submitJson(
+  if (panels.login) {
+    panels.login.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = await postJson(
         "/api/auth/login",
         {
           email: document.getElementById("login-email").value.trim(),
           password: document.getElementById("login-password").value,
         },
-        btn
+        document.getElementById("btn-login"),
+        "Signing in..."
       );
+      if (data) {
+        window.location.assign(data.redirect || "/dashboard");
+      }
     });
   }
 
-  if (registerForm) {
-    registerForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const btn = document.getElementById("btn-register");
-      submitJson(
+  if (panels.register) {
+    panels.register.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = await postJson(
         "/api/auth/register",
         {
           name: document.getElementById("reg-name").value.trim(),
@@ -134,8 +159,48 @@
           confirm_password: document.getElementById("reg-confirm").value,
           authorized_use_accepted: document.getElementById("reg-agree").checked,
         },
-        btn
+        document.getElementById("btn-register"),
+        "Creating account..."
       );
+      if (data) {
+        window.location.assign(data.redirect || "/dashboard");
+      }
+    });
+  }
+
+  if (panels.forgot) {
+    panels.forgot.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = await postJson(
+        "/api/auth/forgot-password",
+        { email: document.getElementById("forgot-email").value.trim() },
+        document.getElementById("btn-forgot"),
+        "Sending..."
+      );
+      if (data) {
+        showAlert(data.message || "If the account exists, reset instructions were prepared.", false);
+      }
+    });
+  }
+
+  if (panels.reset) {
+    panels.reset.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = await postJson(
+        "/api/auth/reset-password",
+        {
+          token: document.getElementById("reset-token").value.trim(),
+          new_password: document.getElementById("reset-password").value,
+          confirm_password: document.getElementById("reset-confirm").value,
+        },
+        document.getElementById("btn-reset"),
+        "Updating..."
+      );
+      if (data) {
+        switchPanel("login");
+        showAlert(data.message || "Password updated. You can now log in.", false);
+      }
     });
   }
 })();
+EOF
